@@ -1,8 +1,9 @@
 // =========================================================
-// ДАННЫЕ ПОРТФОЛИО (Редактируйте этот файл под свои проекты)
+// ДАННЫЕ ПОРТФОЛИО (Редактируйте вручную или через Админ-панель)
 // =========================================================
 
-const PROFILE = {
+const DEFAULT_PROFILE = {
+  siteTitle: "karacikov — macOS Portfolio",
   nickname: "karacikov",
   role: "Веб-разработчик • Создатель сайтов и расширений",
   github: "https://github.com/karacikov",
@@ -21,7 +22,7 @@ const PROFILE = {
 };
 
 // type: "site" (Сайт) или "extension" (Расширение)
-const PROJECTS = [
+const DEFAULT_PROJECTS = [
   {
     id: "karacikov-team",
     type: "site",

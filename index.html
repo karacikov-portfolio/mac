@@ -25,6 +25,7 @@
         </button>
         <div class="dropdown-menu" id="dropdown-brand">
           <button data-action="about">Об этом портфолио</button>
+          <button data-open-window="admin">Админ-панель</button>
           <div class="menu-divider"></div>
           <button data-action="open-all">Открыть все окна</button>
           <button data-action="minimize-all">Свернуть все окна</button>
@@ -63,13 +64,15 @@
           <button data-open-window="safari">Safari — Обзор</button>
           <button data-open-window="textedit">TextEdit — Обо мне.txt</button>
           <button data-open-window="terminal">Терминал</button>
+          <div class="menu-divider"></div>
+          <button data-open-window="admin">Админ-панель</button>
         </div>
       </div>
 
       <div class="menu-item-wrap hide-mobile">
         <button class="menu-btn" data-menu="dropdown-help">Справка</button>
         <div class="dropdown-menu" id="dropdown-help">
-          <button data-action="help-edit">Как добавить свои проекты</button>
+          <button data-open-window="admin">Редактировать через Админ-панель</button>
           <button data-action="help-terminal">Команды Терминала</button>
         </div>
       </div>
@@ -174,7 +177,7 @@
     </div>
 
     <!-- ОКНО 1: FINDER -->
-    <section class="window active-window" id="win-finder" data-app="Finder" style="top: 56px; left: 72px; width: 820px; height: 520px;">
+    <section class="window active-window" id="win-finder" data-app="Finder" style="top: 42px; left: 42px; width: 1040px; height: 640px;">
       <div class="window-header" data-drag-target="win-finder">
         <div class="traffic-lights">
           <button class="tl-btn tl-close" data-win-close="win-finder" title="Закрыть"></button>
@@ -225,7 +228,7 @@
     </section>
 
     <!-- ОКНО 2: SAFARI -->
-    <section class="window hidden-window" id="win-safari" data-app="Safari" style="top: 84px; left: 140px; width: 780px; height: 510px;">
+    <section class="window hidden-window" id="win-safari" data-app="Safari" style="top: 58px; left: 84px; width: 980px; height: 610px;">
       <div class="window-header safari-header" data-drag-target="win-safari">
         <div class="traffic-lights">
           <button class="tl-btn tl-close" data-win-close="win-safari" title="Закрыть"></button>
@@ -239,7 +242,7 @@
 
         <div class="safari-address-bar">
           <span class="lock-icon">🔒</span>
-          <span id="safari-url">https://karacikov.github.io</span>
+          <span id="safari-url">https://karacikov-portfolio.github.io/mac/</span>
         </div>
 
         <a class="safari-ext-link" id="safari-external-btn" href="https://github.com/karacikov" target="_blank" rel="noopener noreferrer">
@@ -253,7 +256,7 @@
     </section>
 
     <!-- ОКНО 3: TEXTEDIT -->
-    <section class="window hidden-window" id="win-textedit" data-app="TextEdit" style="top: 108px; left: 210px; width: 620px; height: 430px;">
+    <section class="window hidden-window" id="win-textedit" data-app="TextEdit" style="top: 76px; left: 130px; width: 760px; height: 520px;">
       <div class="window-header" data-drag-target="win-textedit">
         <div class="traffic-lights">
           <button class="tl-btn tl-close" data-win-close="win-textedit" title="Закрыть"></button>
@@ -278,7 +281,7 @@
     </section>
 
     <!-- ОКНО 4: ТЕРМИНАЛ -->
-    <section class="window hidden-window" id="win-terminal" data-app="Терминал" style="top: 132px; left: 260px; width: 650px; height: 410px;">
+    <section class="window hidden-window" id="win-terminal" data-app="Терминал" style="top: 94px; left: 170px; width: 780px; height: 490px;">
       <div class="window-header terminal-header" data-drag-target="win-terminal">
         <div class="traffic-lights">
           <button class="tl-btn tl-close" data-win-close="win-terminal" title="Закрыть"></button>
@@ -296,6 +299,25 @@
           <span class="term-prompt">karacikov@macbook ~ %</span>
           <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" placeholder="введите help..." />
         </form>
+      </div>
+    </section>
+
+    <!-- ОКНО 5: АДМИН-ПАНЕЛЬ -->
+    <section class="window hidden-window" id="win-admin" data-app="Админ-панель" style="top: 46px; left: 64px; width: 980px; height: 630px;">
+      <div class="window-header" data-drag-target="win-admin">
+        <div class="traffic-lights">
+          <button class="tl-btn tl-close" data-win-close="win-admin" title="Закрыть"></button>
+          <button class="tl-btn tl-min" data-win-min="win-admin" title="Свернуть"></button>
+          <button class="tl-btn tl-max" data-win-max="win-admin" title="Развернуть"></button>
+        </div>
+        <div class="window-title-group">
+          <span class="window-title">Админ-панель — Управление портфолио</span>
+        </div>
+        <div id="admin-header-actions" style="min-width: 90px; text-align: right;"></div>
+      </div>
+
+      <div class="window-body admin-body" id="admin-body">
+        <!-- Экран пароля или панель управления рендерятся через script.js -->
       </div>
     </section>
   </main>
@@ -370,6 +392,18 @@
       </button>
 
       <div class="dock-separator"></div>
+
+      <button class="dock-item" data-dock-app="admin" data-label="Админ">
+        <div class="dock-icon di-admin">
+          <svg viewBox="0 0 48 48" width="38" height="38">
+            <rect width="48" height="48" rx="11" fill="#334155"/>
+            <circle cx="24" cy="24" r="10.5" stroke="#F8FAFC" stroke-width="2.6" fill="none"/>
+            <circle cx="24" cy="24" r="4" fill="#38BDF8"/>
+            <path d="M24 9v4M24 35v4M9 24h4M35 24h4M13.4 13.4l2.8 2.8M31.8 31.8l2.8 2.8M34.6 13.4l-2.8 2.8M16.2 31.8l-2.8 2.8" stroke="#F8FAFC" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="dock-dot"></span>
+      </button>
 
       <a class="dock-item" id="dock-github-link" href="https://github.com/karacikov" target="_blank" rel="noopener noreferrer" data-label="GitHub">
         <div class="dock-icon di-github">

@@ -7,37 +7,41 @@
   --font-mono: "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Dark Theme (Default) */
-  --glass-bg: rgba(28, 30, 38, 0.72);
-  --glass-sidebar: rgba(22, 24, 31, 0.65);
-  --glass-header: rgba(34, 37, 46, 0.82);
-  --glass-menubar: rgba(20, 22, 28, 0.62);
+  --glass-bg: rgba(28, 30, 38, 0.74);
+  --glass-sidebar: rgba(22, 24, 31, 0.68);
+  --glass-header: rgba(34, 37, 46, 0.84);
+  --glass-menubar: rgba(20, 22, 28, 0.64);
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-border-strong: rgba(255, 255, 255, 0.22);
   --text-primary: #F5F7FA;
   --text-secondary: #A1A9B8;
   --text-muted: #6E7787;
-  --card-bg: rgba(255, 255, 255, 0.05);
-  --card-hover: rgba(255, 255, 255, 0.09);
+  --card-bg: rgba(255, 255, 255, 0.055);
+  --card-hover: rgba(255, 255, 255, 0.095);
+  --input-bg: rgba(15, 17, 23, 0.65);
   --accent: #0A84FF;
   --accent-hover: #409CFF;
+  --danger: #FF453A;
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
   --shadow-active: 0 32px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 html[data-theme="light"] {
-  --glass-bg: rgba(248, 250, 252, 0.78);
-  --glass-sidebar: rgba(236, 240, 246, 0.75);
-  --glass-header: rgba(255, 255, 255, 0.85);
-  --glass-menubar: rgba(255, 255, 255, 0.65);
+  --glass-bg: rgba(248, 250, 252, 0.8);
+  --glass-sidebar: rgba(236, 240, 246, 0.78);
+  --glass-header: rgba(255, 255, 255, 0.86);
+  --glass-menubar: rgba(255, 255, 255, 0.66);
   --glass-border: rgba(15, 23, 42, 0.1);
   --glass-border-strong: rgba(15, 23, 42, 0.16);
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
-  --card-bg: rgba(255, 255, 255, 0.7);
-  --card-hover: rgba(255, 255, 255, 0.95);
+  --card-bg: rgba(255, 255, 255, 0.72);
+  --card-hover: rgba(255, 255, 255, 0.96);
+  --input-bg: rgba(255, 255, 255, 0.9);
   --accent: #007AFF;
   --accent-hover: #0062CC;
+  --danger: #FF3B30;
   --shadow-window: 0 20px 50px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08);
   --shadow-active: 0 28px 70px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(15, 23, 42, 0.14);
 }
@@ -46,6 +50,45 @@ html[data-theme="light"] {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+html[data-theme="light"] * {
+  scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
+}
+
+/* Аккуратный тонкий скроллбар в стиле macOS без белой полосы и стрелок */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.38);
 }
 
 html, body {
@@ -204,7 +247,7 @@ html[data-theme="light"] .menu-btn.is-open {
   position: absolute;
   top: 26px;
   left: 0;
-  min-width: 220px;
+  min-width: 230px;
   padding: 5px;
   border-radius: 9px;
   background: var(--glass-header);
@@ -360,11 +403,11 @@ html[data-theme="light"] .menu-btn.is-open {
 
 .desktop-icons {
   position: absolute;
-  top: 46px;
-  right: 22px;
+  top: 44px;
+  right: 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   z-index: 2;
 }
 
@@ -402,12 +445,14 @@ html[data-theme="light"] .menu-btn.is-open {
 }
 
 /* =========================================================
-   macOS Windows
+   macOS Windows (Увеличенный размер + ограничение по экрану)
    ========================================================= */
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
+  max-width: calc(100vw - 135px);
+  max-height: calc(100vh - 122px);
   border-radius: 14px;
   background: var(--glass-bg);
   backdrop-filter: blur(32px) saturate(185%);
@@ -435,6 +480,8 @@ html[data-theme="light"] .menu-btn.is-open {
   left: 0 !important;
   width: 100vw !important;
   height: calc(100vh - 96px) !important;
+  max-width: 100vw !important;
+  max-height: calc(100vh - 96px) !important;
   border-radius: 0;
 }
 
@@ -488,6 +535,7 @@ html[data-theme="light"] .menu-btn.is-open {
 .window-body {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   user-select: text;
 }
 
@@ -495,7 +543,7 @@ html[data-theme="light"] .menu-btn.is-open {
    Finder App
    ========================================================= */
 .finder-search {
-  width: 190px;
+  width: 210px;
   padding: 5px 10px;
   border-radius: 7px;
   border: 1px solid var(--glass-border);
@@ -512,7 +560,7 @@ html[data-theme="light"] .menu-btn.is-open {
 
 .finder-layout {
   display: grid;
-  grid-template-columns: 195px 1fr;
+  grid-template-columns: 205px 1fr;
   overflow: hidden;
 }
 
@@ -523,6 +571,7 @@ html[data-theme="light"] .menu-btn.is-open {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  overflow-y: auto;
   user-select: none;
 }
 
@@ -580,21 +629,22 @@ html[data-theme="light"] .menu-btn.is-open {
 }
 
 .finder-content {
-  padding: 18px;
+  padding: 20px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 15px;
 }
 
 .project-card {
   background: var(--card-bg);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
-  padding: 15px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -615,13 +665,13 @@ html[data-theme="light"] .menu-btn.is-open {
 }
 
 .pc-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 21px;
   color: #FFFFFF;
   flex-shrink: 0;
 }
@@ -629,7 +679,7 @@ html[data-theme="light"] .menu-btn.is-open {
 .pc-badge {
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(10, 132, 255, 0.16);
   color: var(--accent);
@@ -645,13 +695,13 @@ html[data-theme="light"] .pc-badge.ext {
 }
 
 .pc-title {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
 }
 
 .pc-desc {
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 13.5px;
+  line-height: 1.48;
   color: var(--text-secondary);
   flex: 1;
 }
@@ -676,9 +726,9 @@ html[data-theme="light"] .pc-badge.ext {
   margin-top: 4px;
 }
 
-.btn-primary, .btn-secondary {
+.btn-primary, .btn-secondary, .btn-danger {
   flex: 1;
-  padding: 7px 10px;
+  padding: 7px 12px;
   border-radius: 8px;
   font-family: inherit;
   font-size: 12.5px;
@@ -709,9 +759,20 @@ html[data-theme="light"] .pc-badge.ext {
   background: var(--card-hover);
 }
 
+.btn-danger {
+  background: rgba(255, 69, 58, 0.15);
+  color: var(--danger);
+  border-color: rgba(255, 69, 58, 0.3);
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
 /* Info Views inside Finder */
 .info-panel {
-  max-width: 580px;
+  max-width: 640px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -719,7 +780,7 @@ html[data-theme="light"] .pc-badge.ext {
 }
 
 .info-panel h2 {
-  font-size: 20px;
+  font-size: 21px;
 }
 
 .info-panel p {
@@ -729,7 +790,7 @@ html[data-theme="light"] .pc-badge.ext {
 
 .contact-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
 }
 
@@ -774,7 +835,7 @@ html[data-theme="light"] .pc-badge.ext {
 
 .safari-address-bar {
   flex: 1;
-  max-width: 440px;
+  max-width: 520px;
   height: 28px;
   background: var(--card-bg);
   border: 1px solid var(--glass-border);
@@ -799,7 +860,7 @@ html[data-theme="light"] .pc-badge.ext {
 }
 
 .safari-body {
-  padding: 22px;
+  padding: 24px;
 }
 
 .safari-hero {
@@ -824,7 +885,7 @@ html[data-theme="light"] .pc-badge.ext {
 }
 
 .safari-hero h2 {
-  font-size: 21px;
+  font-size: 22px;
   margin-bottom: 6px;
 }
 
@@ -894,13 +955,13 @@ html[data-theme="light"] .pc-badge.ext {
 }
 
 .textedit-body {
-  padding: 22px 26px;
+  padding: 24px 28px;
   line-height: 1.65;
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
 .textedit-body h2 {
-  font-size: 19px;
+  font-size: 20px;
   margin-bottom: 10px;
 }
 
@@ -935,7 +996,7 @@ html[data-theme="light"] .pc-badge.ext {
   color: #E2E8F0;
   font-family: var(--font-mono);
   font-size: 13px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -980,6 +1041,251 @@ html[data-theme="light"] .pc-badge.ext {
   color: #F8FAFC;
   font-family: var(--font-mono);
   font-size: 13px;
+}
+
+/* =========================================================
+   Admin Panel App
+   ========================================================= */
+.admin-body {
+  padding: 22px;
+}
+
+.admin-lock-screen {
+  height: 100%;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-lock-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 16px;
+  padding: 26px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-lock-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #007AFF, #5856D6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #FFFFFF;
+}
+
+.admin-lock-card h3 {
+  font-size: 18px;
+}
+
+.admin-lock-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.admin-lock-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.admin-input, .admin-select, .admin-textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.admin-input:focus, .admin-select:focus, .admin-textarea:focus {
+  border-color: var(--accent);
+}
+
+.admin-textarea {
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.45;
+}
+
+.admin-error {
+  font-size: 12.5px;
+  color: var(--danger);
+  min-height: 18px;
+}
+
+.admin-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: 18px;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--card-bg);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+}
+
+.admin-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.admin-tab.active {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.admin-toast {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #22C55E;
+}
+
+.admin-form-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 13px;
+  padding: 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-field.full {
+  grid-column: 1 / -1;
+}
+
+.admin-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.color-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.color-preset-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.color-preset-btn.active {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+}
+
+.admin-row-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-row-text {
+  min-width: 0;
+}
+
+.admin-row-text h4 {
+  font-size: 14px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-row-text p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-row-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.admin-row-btns button {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+}
+
+.admin-code-box {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  min-height: 230px;
 }
 
 /* =========================================================
@@ -1103,6 +1409,8 @@ html[data-theme="light"] .pc-badge.ext {
     left: 10px !important;
     width: calc(100vw - 20px) !important;
     height: calc(100vh - 210px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 210px) !important;
   }
 
   .finder-layout {
@@ -1138,19 +1446,28 @@ html[data-theme="light"] .pc-badge.ext {
     width: 125px;
   }
 
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .dock {
-    gap: 7px;
-    padding: 7px 10px 5px;
-    max-width: calc(100vw - 16px);
+    gap: 6px;
+    padding: 7px 9px 5px;
+    max-width: calc(100vw - 14px);
   }
 
   .dock-icon {
-    width: 38px;
-    height: 38px;
+    width: 35px;
+    height: 35px;
   }
 
   .dock-icon svg {
-    width: 34px;
-    height: 34px;
+    width: 31px;
+    height: 31px;
   }
 }
