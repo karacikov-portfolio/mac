@@ -1,17 +1,17 @@
 // =========================================================
-// macOS Portfolio Window Manager, Apps & Extended Admin Panel
+// Modern Portfolio Logic & Extended Admin Panel
 // =========================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  const STORAGE_KEY = "macos_portfolio_data_v2";
+  const STORAGE_KEY = "karacikov_portfolio_v5";
 
   const COLOR_PRESETS = [
-    "linear-gradient(135deg, #007AFF, #38BDF8)",
+    "linear-gradient(135deg, #007AFF, #0284C7)",
     "linear-gradient(135deg, #10B981, #059669)",
-    "linear-gradient(135deg, #7C3AED, #C084FC)",
+    "linear-gradient(135deg, #7C3AED, #6D28D9)",
     "linear-gradient(135deg, #0EA5E9, #2563EB)",
-    "linear-gradient(135deg, #F59E0B, #EA580C)",
-    "linear-gradient(135deg, #EC4899, #8B5CF6)"
+    "linear-gradient(135deg, #F59E0B, #D97706)",
+    "linear-gradient(135deg, #EC4899, #9333EA)"
   ];
 
   const EMOJI_PRESETS = ["🌐", "🤖", "🧩", "📅", "📰", "🎮", "⚡", "🛠️", "📱", "🔥", "💬", "🚀"];
@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function savePortfolioData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    refreshAllViews();
+    renderAll();
   }
 
   function escapeHtml(str) {
@@ -62,19 +62,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/"/g, "&quot;");
   }
 
-  function hexToRgba(hex, alpha) {
-    const clean = String(hex || "#007AFF").replace("#", "").trim();
-    if (clean.length === 6) {
-      const r = parseInt(clean.slice(0, 2), 16);
-      const g = parseInt(clean.slice(2, 4), 16);
-      const b = parseInt(clean.slice(4, 6), 16);
-      if (!isNaN(r) && !isNaN(g) && !isNaN(b)) {
-        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-      }
-    }
-    return `rgba(10, 132, 255, ${alpha})`;
-  }
-
   function getCategoryInfo(typeId) {
     const found = state.categories.find(c => c.id === typeId);
     if (found) return found;
@@ -82,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: typeId || "site",
       sidebarName: "Проекты",
       badgeName: "Проект",
-      color: "#0A84FF"
+      color: "#007AFF"
     };
   }
 
@@ -90,674 +77,336 @@ document.addEventListener("DOMContentLoaded", () => {
     return [...list].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   }
 
-  let topZ = 20;
-  let activeWindowId = "win-finder";
-  let currentFinderFilter = "all";
-  let currentSearchQuery = "";
-
-  const windows = {
-    finder: document.getElementById("win-finder"),
-    safari: document.getElementById("win-safari"),
-    textedit: document.getElementById("win-textedit"),
-    terminal: document.getElementById("win-terminal"),
-    admin: document.getElementById("win-admin")
-  };
-
   // ---------------------------------------------------------
-  // 1. Часы в строке меню (Menu Bar Clock)
-  // ---------------------------------------------------------
-  const clockEl = document.getElementById("menubar-clock");
-  function updateClock() {
-    const now = new Date();
-    const weekday = now.toLocaleDateString("ru-RU", { weekday: "short" });
-    const dayMonth = now.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-    const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-    clockEl.textContent = `${capWeekday} ${dayMonth} ${time}`;
-  }
-  updateClock();
-  setInterval(updateClock, 15000);
-
-  // ---------------------------------------------------------
-  // 2. Тема и обои (LocalStorage)
+  // 1. Theme Switcher
   // ---------------------------------------------------------
   function setTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("macos_portfolio_theme", theme);
-
-    const sunIcon = document.getElementById("theme-icon-sun");
-    const moonIcon = document.getElementById("theme-icon-moon");
+    localStorage.setItem("karacikov_theme_v5", theme);
+    const sun = document.getElementById("icon-sun");
+    const moon = document.getElementById("icon-moon");
     if (theme === "dark") {
-      sunIcon.style.display = "inline";
-      moonIcon.style.display = "none";
+      sun.style.display = "inline";
+      moon.style.display = "none";
     } else {
-      sunIcon.style.display = "none";
-      moonIcon.style.display = "inline";
-    }
-
-    document.querySelectorAll("[data-set-theme]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.setTheme === theme);
-    });
-  }
-
-  function setWallpaper(wp) {
-    document.documentElement.setAttribute("data-wallpaper", wp);
-    localStorage.setItem("macos_portfolio_wp", wp);
-    document.querySelectorAll("[data-set-wallpaper]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.setWallpaper === wp);
-    });
-  }
-
-  setTheme(localStorage.getItem("macos_portfolio_theme") || state.settings.defaultTheme || "dark");
-  setWallpaper(localStorage.getItem("macos_portfolio_wp") || state.settings.defaultWallpaper || "sequoia");
-
-  document.getElementById("theme-quick-toggle").addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme");
-    setTheme(current === "dark" ? "light" : "dark");
-  });
-
-  document.querySelectorAll("[data-set-theme]").forEach(btn => {
-    btn.addEventListener("click", () => setTheme(btn.dataset.setTheme));
-  });
-
-  document.querySelectorAll("[data-set-wallpaper]").forEach(btn => {
-    btn.addEventListener("click", () => setWallpaper(btn.dataset.setWallpaper));
-  });
-
-  // ---------------------------------------------------------
-  // 3. Выпадающие меню и Пункт управления
-  // ---------------------------------------------------------
-  const controlCenter = document.getElementById("control-center");
-  const controlCenterBtn = document.getElementById("control-center-btn");
-
-  function closeAllMenus() {
-    document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open"));
-    document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("is-open"));
-    controlCenter.classList.remove("open");
-  }
-
-  document.getElementById("menu-brand-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    const dd = document.getElementById("dropdown-brand");
-    const wasOpen = dd.classList.contains("open");
-    closeAllMenus();
-    if (!wasOpen) {
-      dd.classList.add("open");
-      e.currentTarget.classList.add("is-open");
-    }
-  });
-
-  document.querySelectorAll("[data-menu]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const target = document.getElementById(btn.dataset.menu);
-      const wasOpen = target.classList.contains("open");
-      closeAllMenus();
-      if (!wasOpen) {
-        target.classList.add("open");
-        btn.classList.add("is-open");
-      }
-    });
-  });
-
-  controlCenterBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const wasOpen = controlCenter.classList.contains("open");
-    closeAllMenus();
-    if (!wasOpen) {
-      controlCenter.classList.add("open");
-    }
-  });
-
-  controlCenter.addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", closeAllMenus);
-
-  // ---------------------------------------------------------
-  // 4. Менеджер окон (Focus, Open, Minimize, Maximize, Drag)
-  // ---------------------------------------------------------
-  const activeAppLabel = document.getElementById("active-app-name");
-
-  function focusWindow(winEl) {
-    if (!winEl) return;
-    Object.values(windows).forEach(w => w.classList.remove("active-window"));
-    topZ += 1;
-    winEl.style.zIndex = topZ;
-    winEl.classList.add("active-window");
-    activeWindowId = winEl.id;
-    activeAppLabel.textContent = winEl.dataset.app || "Finder";
-  }
-
-  function updateDockIndicators() {
-    document.querySelectorAll("[data-dock-app]").forEach(btn => {
-      const appKey = btn.dataset.dockApp;
-      const winEl = windows[appKey];
-      if (winEl && !winEl.classList.contains("hidden-window")) {
-        btn.classList.add("is-open");
-      } else {
-        btn.classList.remove("is-open");
-      }
-    });
-  }
-
-  function openWindow(appKey) {
-    const winEl = windows[appKey];
-    if (!winEl) return;
-    winEl.classList.remove("hidden-window");
-    focusWindow(winEl);
-    updateDockIndicators();
-    if (appKey === "terminal") {
-      setTimeout(() => document.getElementById("terminal-input").focus(), 50);
-    }
-    if (appKey === "admin") {
-      renderAdminPanel();
+      sun.style.display = "none";
+      moon.style.display = "inline";
     }
   }
 
-  function closeWindow(winId) {
-    const winEl = document.getElementById(winId);
-    if (!winEl) return;
-    winEl.classList.add("hidden-window");
-    winEl.classList.remove("active-window");
-    updateDockIndicators();
+  setTheme(localStorage.getItem("karacikov_theme_v5") || state.settings.defaultTheme || "dark");
 
-    const visibleWin = Object.values(windows).find(w => !w.classList.contains("hidden-window"));
-    activeAppLabel.textContent = visibleWin ? visibleWin.dataset.app : "Finder";
-  }
-
-  Object.values(windows).forEach(winEl => {
-    winEl.addEventListener("mousedown", () => focusWindow(winEl));
-  });
-
-  document.querySelectorAll("[data-win-close]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeWindow(btn.dataset.winClose);
-    });
-  });
-
-  document.querySelectorAll("[data-win-min]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeWindow(btn.dataset.winMin);
-    });
-  });
-
-  document.querySelectorAll("[data-win-max]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const winEl = document.getElementById(btn.dataset.winMax);
-      if (winEl) {
-        winEl.classList.toggle("maximized");
-        focusWindow(winEl);
-      }
-    });
-  });
-
-  let dragState = null;
-
-  document.querySelectorAll("[data-drag-target]").forEach(header => {
-    header.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".traffic-lights") || e.target.closest("input") || e.target.closest("button") || e.target.closest("a")) {
-        return;
-      }
-      if (window.innerWidth <= 768) return;
-
-      const winEl = document.getElementById(header.dataset.dragTarget);
-      if (!winEl || winEl.classList.contains("maximized")) return;
-
-      focusWindow(winEl);
-      const rect = winEl.getBoundingClientRect();
-      dragState = {
-        winEl,
-        offsetX: e.clientX - rect.left,
-        offsetY: e.clientY - rect.top
-      };
-    });
-  });
-
-  document.addEventListener("mousemove", (e) => {
-    if (!dragState) return;
-    const { winEl, offsetX, offsetY } = dragState;
-    const maxX = window.innerWidth - 120;
-    const maxY = window.innerHeight - 90;
-    const nextLeft = Math.max(-winEl.offsetWidth + 120, Math.min(maxX, e.clientX - offsetX));
-    const nextTop = Math.max(28, Math.min(maxY, e.clientY - offsetY));
-    winEl.style.left = `${nextLeft}px`;
-    winEl.style.top = `${nextTop}px`;
-  });
-
-  document.addEventListener("mouseup", () => {
-    dragState = null;
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    setTheme(cur === "dark" ? "light" : "dark");
   });
 
   // ---------------------------------------------------------
-  // 5. Finder: Динамический сайдбар, карточки проектов и поиск
+  // 2. Hero, Stats & Spotlight Render
   // ---------------------------------------------------------
-  const finderSidebar = document.getElementById("finder-sidebar");
-  const finderContent = document.getElementById("finder-content");
-  const finderTitle = document.getElementById("finder-title");
-  const finderSearch = document.getElementById("finder-search");
+  function renderHeroAndProfile() {
+    document.title = state.profile.siteTitle || "karacikov — Портфолио разработчика";
+    document.getElementById("brand-badge-text").textContent = state.profile.badgeText || "K";
+    document.getElementById("footer-badge").textContent = state.profile.badgeText || "K";
+    document.getElementById("nav-nickname").textContent = state.profile.nickname || "karacikov";
+    document.getElementById("hero-status-text").textContent = state.profile.statusPill || "";
+    document.getElementById("hero-title").textContent = state.profile.heroHeadline || "";
+    document.getElementById("hero-desc").textContent = state.profile.heroDescription || "";
+    document.getElementById("hero-tg-btn").href = state.profile.telegram || "#";
+    document.getElementById("hero-gh-btn").href = state.profile.github || "#";
+    document.getElementById("footer-copy").textContent = state.settings.footerNote || "© 2026 karacikov";
 
-  function renderFinderSidebar() {
-    const catButtonsHtml = state.categories.map(cat => {
+    // Stats by category
+    const statsEl = document.getElementById("hero-stats");
+    statsEl.innerHTML = state.categories.slice(0, 3).map(cat => {
       const count = state.projects.filter(p => p.type === cat.id).length;
-      const isActive = currentFinderFilter === cat.id ? "active" : "";
       return `
-        <button class="sidebar-item ${isActive}" data-filter="${escapeHtml(cat.id)}">
-          <span class="sb-dot" style="background:${escapeHtml(cat.color)};"></span>
-          ${escapeHtml(cat.sidebarName)}
-          <span class="sb-count">${count}</span>
-        </button>
+        <div class="stat-box">
+          <div class="stat-num" style="color:${escapeHtml(cat.color)};">${count}</div>
+          <div class="stat-label">${escapeHtml(cat.sidebarName)}</div>
+        </div>
       `;
     }).join("");
 
-    finderSidebar.innerHTML = `
-      <div class="sidebar-group">
-        <div class="sidebar-label">Категории</div>
-        <button class="sidebar-item ${currentFinderFilter === "all" ? "active" : ""}" data-filter="all">
-          <span class="sb-dot" style="background:#38BDF8;"></span> Все проекты
-          <span class="sb-count">${state.projects.length}</span>
-        </button>
-        ${catButtonsHtml}
-      </div>
-
-      <div class="sidebar-group">
-        <div class="sidebar-label">Разработчик</div>
-        <button class="sidebar-item ${currentFinderFilter === "about-view" ? "active" : ""}" data-filter="about-view">
-          <span class="sb-dot" style="background:#F59E0B;"></span> Обо мне
-        </button>
-        <button class="sidebar-item ${currentFinderFilter === "contacts-view" ? "active" : ""}" data-filter="contacts-view">
-          <span class="sb-dot" style="background:#22C55E;"></span> Контакты
-        </button>
-      </div>
-    `;
-
-    finderSidebar.querySelectorAll(".sidebar-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        renderFinder(btn.dataset.filter, finderSearch.value);
-      });
-    });
-  }
-
-  function renderProjectBadgeHtml(project) {
-    const cat = getCategoryInfo(project.type);
-    const bg = hexToRgba(cat.color, 0.18);
-    return `<span class="pc-badge" style="background:${bg}; color:${escapeHtml(cat.color)};">${escapeHtml(cat.badgeName)}</span>`;
-  }
-
-  function renderFinder(filter = currentFinderFilter, query = currentSearchQuery) {
-    currentFinderFilter = filter;
-    currentSearchQuery = query;
-    renderFinderSidebar();
-
-    if (filter === "about-view") {
-      finderTitle.textContent = "Finder — Обо мне";
-      finderContent.innerHTML = `
-        <div class="info-panel">
-          <h2>${escapeHtml(state.profile.aboutTitle)}</h2>
-          ${state.profile.aboutParagraphs.map(p => `<p>${escapeHtml(p)}</p>`).join("")}
-          <div>
-            <strong>Ключевые направления:</strong>
-            <ul class="feature-list" style="margin-top:8px;">
-              ${state.profile.skills.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-            </ul>
-          </div>
-          <div style="margin-top:6px;">
-            <button class="btn-primary" id="finder-open-textedit">Открыть в TextEdit</button>
-          </div>
+    // Spotlight project (first featured or first project)
+    const spotlightEl = document.getElementById("hero-spotlight");
+    const featuredProj = getSortedProjects(state.projects)[0];
+    if (featuredProj) {
+      const cat = getCategoryInfo(featuredProj.type);
+      spotlightEl.innerHTML = `
+        <div class="spotlight-top">
+          <span class="card-eyebrow" style="margin:0;">Главный проект</span>
+          <span class="tag-chip">${escapeHtml(cat.badgeName)}</span>
         </div>
-      `;
-      document.getElementById("finder-open-textedit").addEventListener("click", () => openWindow("textedit"));
-      return;
-    }
-
-    if (filter === "contacts-view") {
-      finderTitle.textContent = "Finder — Контакты";
-      const extraCard = state.profile.extraContactLabel && state.profile.extraContactUrl
-        ? `<a class="contact-card" href="${escapeHtml(state.profile.extraContactUrl)}" target="_blank" rel="noopener noreferrer">
-             <strong>${escapeHtml(state.profile.extraContactLabel)}</strong>
-             <span>${escapeHtml(state.profile.extraContactUrl.replace(/^https?:\/\//, ""))}</span>
-           </a>`
-        : "";
-
-      finderContent.innerHTML = `
-        <div class="info-panel">
-          <h2>Связаться со мной</h2>
-          <p>Открыт к интересным идеям, совместным веб-проектам, разработке ботов и расширений.</p>
-          <div class="contact-cards">
-            <a class="contact-card" href="${escapeHtml(state.profile.github)}" target="_blank" rel="noopener noreferrer">
-              <strong>GitHub</strong>
-              <span>${escapeHtml(state.profile.github.replace(/^https?:\/\//, ""))}</span>
-            </a>
-            <a class="contact-card" href="${escapeHtml(state.profile.telegram)}" target="_blank" rel="noopener noreferrer">
-              <strong>Telegram</strong>
-              <span>${escapeHtml(state.profile.telegram.replace(/^https?:\/\//, ""))}</span>
-            </a>
-            ${extraCard}
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    if (filter === "all") {
-      finderTitle.textContent = "Finder — Все проекты";
-    } else {
-      const cat = getCategoryInfo(filter);
-      finderTitle.textContent = `Finder — ${cat.sidebarName}`;
-    }
-
-    const q = query.trim().toLowerCase();
-    const filtered = getSortedProjects(
-      state.projects.filter(item => {
-        const matchesType = filter === "all" || item.type === filter;
-        const matchesQuery =
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          (item.subtitle || "").toLowerCase().includes(q) ||
-          item.shortDesc.toLowerCase().includes(q) ||
-          item.tags.some(t => t.toLowerCase().includes(q));
-        return matchesType && matchesQuery;
-      })
-    );
-
-    if (filtered.length === 0) {
-      finderContent.innerHTML = `<p style="color: var(--text-secondary); padding: 12px;">В этом разделе пока нет проектов.</p>`;
-      return;
-    }
-
-    finderContent.innerHTML = `
-      <div class="projects-grid">
-        ${filtered.map(project => `
-          <article class="project-card">
-            <div class="pc-top">
-              <div class="pc-icon" style="background: ${escapeHtml(project.color)};">${escapeHtml(project.icon)}</div>
-              <div class="pc-badges">
-                ${project.featured ? `<span class="pc-pin" title="Закреплено">★</span>` : ""}
-                ${renderProjectBadgeHtml(project)}
-              </div>
-            </div>
-            <div class="pc-title-row">
-              <h3 class="pc-title">${escapeHtml(project.title)}</h3>
-              ${project.subtitle ? `<span class="pc-subtitle">${escapeHtml(project.subtitle)}</span>` : ""}
-            </div>
-            <p class="pc-desc">${escapeHtml(project.shortDesc)}</p>
-            <div class="pc-tags">
-              ${project.tags.map(tag => `<span class="tag-pill">${escapeHtml(tag)}</span>`).join("")}
-            </div>
-            <div class="pc-actions">
-              <button class="btn-primary" data-preview-id="${escapeHtml(project.id)}">Обзор</button>
-              <a class="btn-secondary" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(project.primaryBtnText || "Открыть ↗")}
-              </a>
-            </div>
-          </article>
-        `).join("")}
-      </div>
-    `;
-
-    finderContent.querySelectorAll("[data-preview-id]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        openProjectInSafari(btn.dataset.previewId);
-      });
-    });
-  }
-
-  finderSearch.addEventListener("input", (e) => {
-    if (currentFinderFilter === "about-view" || currentFinderFilter === "contacts-view") {
-      currentFinderFilter = "all";
-    }
-    renderFinder(currentFinderFilter, e.target.value);
-  });
-
-  // ---------------------------------------------------------
-  // 6. Safari: Стартовая страница и обзор проекта
-  // ---------------------------------------------------------
-  const safariBody = document.getElementById("safari-body");
-  const safariUrl = document.getElementById("safari-url");
-  const safariExternalBtn = document.getElementById("safari-external-btn");
-
-  function renderSafariHome() {
-    safariUrl.textContent = "https://karacikov-portfolio.github.io/mac/";
-    safariExternalBtn.href = state.profile.github;
-
-    const sorted = getSortedProjects(state.projects);
-
-    safariBody.innerHTML = `
-      <div class="safari-hero">
-        <div class="safari-hero-icon" style="background: linear-gradient(135deg, #007AFF, #5856D6);">${escapeHtml(state.profile.badgeText || "K")}</div>
         <div>
-          <h2>Закладки — ${escapeHtml(state.profile.nickname)}</h2>
-          <p>Выберите любой сайт, Telegram-бота или браузерное расширение ниже, чтобы посмотреть подробное описание, список функций и ссылки.</p>
+          <h3 class="spotlight-title">${escapeHtml(featuredProj.icon)} ${escapeHtml(featuredProj.title)}</h3>
+          <p class="spotlight-desc" style="margin-top:6px;">${escapeHtml(featuredProj.shortDesc)}</p>
         </div>
-      </div>
-      <div class="projects-grid">
-        ${sorted.map(p => `
-          <div class="project-card">
-            <div class="pc-top">
-              <div class="pc-icon" style="background: ${escapeHtml(p.color)};">${escapeHtml(p.icon)}</div>
-              ${renderProjectBadgeHtml(p)}
-            </div>
-            <h3 class="pc-title">${escapeHtml(p.title)}</h3>
-            <p class="pc-desc">${escapeHtml(p.shortDesc)}</p>
-            <div class="pc-actions">
-              <button class="btn-primary" data-safari-open="${escapeHtml(p.id)}">Подробнее</button>
-            </div>
-          </div>
-        `).join("")}
-      </div>
+        <div class="spotlight-footer">
+          <span>Открыть обзор</span>
+          <span>→</span>
+        </div>
+      `;
+      spotlightEl.onclick = () => openProjectModal(featuredProj.id);
+    } else {
+      spotlightEl.innerHTML = `<p style="color:var(--text-secondary);">Добавьте первый проект в Админ-панели.</p>`;
+      spotlightEl.onclick = null;
+    }
+
+    // About & Skills
+    const aboutCard = document.getElementById("about-card");
+    aboutCard.innerHTML = `
+      <div class="card-eyebrow">О себе</div>
+      <h2>${escapeHtml(state.profile.aboutTitle || "О разработчике")}</h2>
+      ${(state.profile.aboutParagraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join("")}
     `;
 
-    safariBody.querySelectorAll("[data-safari-open]").forEach(btn => {
-      btn.addEventListener("click", () => openProjectInSafari(btn.dataset.safariOpen));
-    });
-  }
+    const skillsCard = document.getElementById("skills-card");
+    skillsCard.innerHTML = `
+      <div class="card-eyebrow">Стек и фокус</div>
+      <h3>Ключевые направления</h3>
+      <ul class="skills-list">
+        ${(state.profile.skills || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+      </ul>
+    `;
 
-  function openProjectInSafari(projectId) {
-    const project = state.projects.find(p => p.id === projectId);
-    if (!project) return;
-
-    const cat = getCategoryInfo(project.type);
-    safariUrl.textContent = project.liveUrl;
-    safariExternalBtn.href = project.liveUrl;
-
-    const previewImgHtml = project.previewImage
-      ? `<img class="safari-preview-img" src="${escapeHtml(project.previewImage)}" alt="${escapeHtml(project.title)}" />`
-      : "";
-
-    const secondaryBtnHtml = project.repoUrl
-      ? `<a class="btn-secondary" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
-           ${escapeHtml(project.secondaryBtnText || "Код на GitHub ↗")}
+    // Contacts
+    const contactsLinks = document.getElementById("contacts-links");
+    const extraHtml = state.profile.extraContactLabel && state.profile.extraContactUrl
+      ? `<a class="contact-pill-card" href="${escapeHtml(state.profile.extraContactUrl)}" target="_blank" rel="noopener noreferrer">
+           <strong>${escapeHtml(state.profile.extraContactLabel)} ↗</strong>
+           <span>${escapeHtml(state.profile.extraContactUrl.replace(/^https?:\/\//, ""))}</span>
          </a>`
       : "";
 
-    safariBody.innerHTML = `
-      <div class="safari-hero">
-        <div class="safari-hero-icon" style="background: ${escapeHtml(project.color)};">${escapeHtml(project.icon)}</div>
+    contactsLinks.innerHTML = `
+      <a class="contact-pill-card" href="${escapeHtml(state.profile.telegram)}" target="_blank" rel="noopener noreferrer">
+        <strong>Telegram ↗</strong>
+        <span>${escapeHtml(state.profile.telegram.replace(/^https?:\/\//, ""))}</span>
+      </a>
+      <a class="contact-pill-card" href="${escapeHtml(state.profile.github)}" target="_blank" rel="noopener noreferrer">
+        <strong>GitHub ↗</strong>
+        <span>${escapeHtml(state.profile.github.replace(/^https?:\/\//, ""))}</span>
+      </a>
+      ${extraHtml}
+    `;
+  }
+
+  // ---------------------------------------------------------
+  // 3. Projects Filter & Grid Render
+  // ---------------------------------------------------------
+  let currentCategory = "all";
+  let currentQuery = "";
+
+  const categoryTabsEl = document.getElementById("category-tabs");
+  const projectsGridEl = document.getElementById("projects-grid");
+  const searchInputEl = document.getElementById("project-search");
+
+  function renderCategoryTabs() {
+    const tabs = [
+      { id: "all", label: "Все", count: state.projects.length },
+      ...state.categories.map(c => ({
+        id: c.id,
+        label: c.sidebarName,
+        count: state.projects.filter(p => p.type === c.id).length
+      }))
+    ];
+
+    categoryTabsEl.innerHTML = tabs.map(t => `
+      <button class="filter-tab ${currentCategory === t.id ? "active" : ""}" data-cat="${escapeHtml(t.id)}">
+        <span>${escapeHtml(t.label)}</span>
+        <span class="tab-count">${t.count}</span>
+      </button>
+    `).join("");
+
+    categoryTabsEl.querySelectorAll(".filter-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentCategory = btn.dataset.cat;
+        renderCategoryTabs();
+        renderProjectsGrid();
+      });
+    });
+  }
+
+  function renderProjectsGrid() {
+    const q = currentQuery.trim().toLowerCase();
+    const list = getSortedProjects(
+      state.projects.filter(p => {
+        const matchCat = currentCategory === "all" || p.type === currentCategory;
+        const matchQuery =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          (p.subtitle || "").toLowerCase().includes(q) ||
+          p.shortDesc.toLowerCase().includes(q) ||
+          (p.tags || []).some(t => t.toLowerCase().includes(q));
+        return matchCat && matchQuery;
+      })
+    );
+
+    if (list.length === 0) {
+      projectsGridEl.innerHTML = `
+        <div class="bento-card" style="padding:28px; grid-column: 1 / -1; text-align:center; color:var(--text-secondary);">
+          По вашему запросу ничего не найдено.
+        </div>
+      `;
+      return;
+    }
+
+    projectsGridEl.innerHTML = list.map(project => {
+      const cat = getCategoryInfo(project.type);
+      const imgTag = project.previewImage
+        ? `<img src="${escapeHtml(project.previewImage)}" alt="${escapeHtml(project.title)}" />`
+        : "";
+
+      return `
+        <article class="project-card">
+          <div class="project-banner" style="background: ${escapeHtml(project.color)};">
+            ${imgTag}
+            <div class="project-icon-badge">${escapeHtml(project.icon)}</div>
+            <div class="project-banner-meta">
+              ${project.featured ? `<span class="banner-pill">★ Топ</span>` : ""}
+              <span class="banner-pill">${escapeHtml(cat.badgeName)}</span>
+            </div>
+          </div>
+
+          <div class="project-body">
+            <div class="project-head">
+              <h3 class="project-title">${escapeHtml(project.title)}</h3>
+              ${project.subtitle ? `<span class="project-sub">${escapeHtml(project.subtitle)}</span>` : ""}
+            </div>
+
+            <p class="project-desc">${escapeHtml(project.shortDesc)}</p>
+
+            <div class="project-tags">
+              ${(project.tags || []).map(tag => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+
+            <div class="project-actions">
+              <button class="btn btn-secondary btn-sm" data-open-details="${escapeHtml(project.id)}">Подробнее</button>
+              <a class="btn btn-primary btn-sm" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">
+                ${escapeHtml(project.primaryBtnText || "Открыть ↗")}
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    projectsGridEl.querySelectorAll("[data-open-details]").forEach(btn => {
+      btn.addEventListener("click", () => openProjectModal(btn.dataset.openDetails));
+    });
+  }
+
+  searchInputEl.addEventListener("input", (e) => {
+    currentQuery = e.target.value;
+    renderProjectsGrid();
+  });
+
+  // ---------------------------------------------------------
+  // 4. Project Detail Modal
+  // ---------------------------------------------------------
+  const projectModal = document.getElementById("project-modal");
+  const projectModalContent = document.getElementById("project-modal-content");
+
+  function openProjectModal(projectId) {
+    const project = state.projects.find(p => p.id === projectId);
+    if (!project) return;
+    const cat = getCategoryInfo(project.type);
+
+    const previewImg = project.previewImage
+      ? `<img class="pm-preview-img" src="${escapeHtml(project.previewImage)}" alt="${escapeHtml(project.title)}" />`
+      : "";
+
+    const secondaryBtn = project.repoUrl
+      ? `<a class="btn btn-secondary" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
+           ${escapeHtml(project.secondaryBtnText || "GitHub ↗")}
+         </a>`
+      : "";
+
+    projectModalContent.innerHTML = `
+      <div class="pm-hero">
+        <div class="pm-icon" style="background:${escapeHtml(project.color)};">${escapeHtml(project.icon)}</div>
         <div>
-          <span class="pc-badge" style="display:inline-block; margin-bottom:8px; background:${hexToRgba(cat.color, 0.18)}; color:${escapeHtml(cat.color)};">
+          <span class="tag-chip" style="display:inline-block; margin-bottom:8px;">
             ${escapeHtml(cat.badgeName)}${project.status ? " • " + escapeHtml(project.status) : ""}
           </span>
           <h2>${escapeHtml(project.title)}</h2>
-          <p>${escapeHtml(project.fullDesc)}</p>
+          <p>${escapeHtml(project.fullDesc || project.shortDesc)}</p>
         </div>
       </div>
 
-      ${previewImgHtml}
+      ${previewImg}
 
-      <div class="safari-section-title">Основные возможности</div>
-      <ul class="feature-list">
-        ${project.features.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+      <div class="pm-label">Ключевые возможности</div>
+      <ul class="pm-features">
+        ${(project.features || []).map(f => `<li>${escapeHtml(f)}</li>`).join("")}
       </ul>
 
-      <div class="safari-section-title">Технологии</div>
-      <div class="pc-tags">
-        ${project.tags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join("")}
+      <div class="pm-label">Стек технологий</div>
+      <div class="project-tags">
+        ${(project.tags || []).map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
       </div>
 
-      <div class="safari-cta-row">
-        <a class="btn-primary" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">
+      <div class="pm-actions">
+        <a class="btn btn-primary" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">
           ${escapeHtml(project.primaryBtnText || "Открыть проект ↗")}
         </a>
-        ${secondaryBtnHtml}
-        <button class="btn-secondary" id="safari-back-home">Все закладки</button>
+        ${secondaryBtn}
       </div>
     `;
 
-    document.getElementById("safari-back-home").addEventListener("click", renderSafariHome);
-    openWindow("safari");
+    projectModal.classList.add("open");
+    projectModal.setAttribute("aria-hidden", "false");
   }
 
-  document.getElementById("safari-home-btn").addEventListener("click", renderSafariHome);
-
-  // ---------------------------------------------------------
-  // 7. TextEdit: Заполнение данными из state.profile
-  // ---------------------------------------------------------
-  function renderTextEdit() {
-    const teBody = document.getElementById("textedit-body");
-    const extraLinkHtml = state.profile.extraContactLabel && state.profile.extraContactUrl
-      ? `<br/>${escapeHtml(state.profile.extraContactLabel)}: <a href="${escapeHtml(state.profile.extraContactUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${escapeHtml(state.profile.extraContactUrl)}</a>`
-      : "";
-
-    teBody.innerHTML = `
-      <h2>${escapeHtml(state.profile.aboutTitle)}</h2>
-      <p><strong>${escapeHtml(state.profile.role)}</strong></p>
-      ${state.profile.aboutParagraphs.map(p => `<p>${escapeHtml(p)}</p>`).join("")}
-      <p><strong>Стек и инструменты:</strong></p>
-      <ul>
-        ${state.profile.skills.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-      </ul>
-      <p><strong>Ссылки:</strong><br/>
-        GitHub: <a href="${escapeHtml(state.profile.github)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${escapeHtml(state.profile.github)}</a><br/>
-        Telegram: <a href="${escapeHtml(state.profile.telegram)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${escapeHtml(state.profile.telegram)}</a>
-        ${extraLinkHtml}
-      </p>
-    `;
+  function closeProjectModal() {
+    projectModal.classList.remove("open");
+    projectModal.setAttribute("aria-hidden", "true");
   }
 
-  // ---------------------------------------------------------
-  // 8. Терминал: Интерактивная консоль
-  // ---------------------------------------------------------
-  const termOutput = document.getElementById("terminal-output");
-  const termForm = document.getElementById("terminal-form");
-  const termInput = document.getElementById("terminal-input");
-  const cmdHistory = [];
-  let historyIndex = -1;
-
-  function printTerminal(html, cls = "") {
-    const div = document.createElement("div");
-    if (cls) div.className = cls;
-    div.innerHTML = html;
-    termOutput.appendChild(div);
-    const body = document.getElementById("terminal-body");
-    body.scrollTop = body.scrollHeight;
-  }
-
-  printTerminal(`Last login: ${new Date().toLocaleDateString("ru-RU")} on ttys001`, "term-line-muted");
-  printTerminal(`Добро пожаловать в терминал <strong>${escapeHtml(state.profile.nickname)}</strong>. Введите <span class="term-line-accent">help</span> для списка команд.`);
-
-  function handleTerminalCommand(raw) {
-    const cmd = raw.trim();
-    if (!cmd) return;
-
-    cmdHistory.push(cmd);
-    historyIndex = cmdHistory.length;
-    printTerminal(`<span class="term-prompt">${escapeHtml(state.profile.nickname)}@macbook ~ %</span> ${escapeHtml(cmd)}`, "term-line-cmd");
-
-    const lower = cmd.toLowerCase();
-
-    if (lower === "help") {
-      printTerminal(`Доступные команды:<br/>
-        • <span class="term-line-accent">projects</span> — показать все проекты<br/>
-        • <span class="term-line-accent">sites</span> — показать только сайты<br/>
-        • <span class="term-line-accent">bots</span> — показать только Telegram-ботов<br/>
-        • <span class="term-line-accent">extensions</span> — показать только расширения<br/>
-        • <span class="term-line-accent">open 1</span> — открыть проект по номеру в Safari<br/>
-        • <span class="term-line-accent">finder</span> — открыть окно Finder<br/>
-        • <span class="term-line-accent">admin</span> — открыть Админ-панель<br/>
-        • <span class="term-line-accent">whoami</span> — информация о разработчике<br/>
-        • <span class="term-line-accent">theme</span> — переключить светлую / тёмную тему<br/>
-        • <span class="term-line-accent">clear</span> — очистить экран`);
-    } else if (lower === "projects" || lower === "sites" || lower === "bots" || lower === "extensions") {
-      const list = state.projects.filter(p => {
-        if (lower === "sites") return p.type === "site";
-        if (lower === "bots") return p.type === "bot";
-        if (lower === "extensions") return p.type === "extension";
-        return true;
-      });
-      list.forEach((p) => {
-        const globalIdx = state.projects.indexOf(p) + 1;
-        const cat = getCategoryInfo(p.type);
-        printTerminal(`${globalIdx}. <span class="term-line-accent">[${escapeHtml(cat.badgeName)}]</span> <strong>${escapeHtml(p.title)}</strong> — ${escapeHtml(p.shortDesc)}`);
-      });
-      printTerminal(`Подсказка: введите <span class="term-line-accent">open 1</span>, чтобы открыть проект в Safari.`, "term-line-muted");
-    } else if (lower.startsWith("open ")) {
-      const arg = lower.replace("open ", "").trim();
-      const num = parseInt(arg, 10);
-      const target = !isNaN(num)
-        ? state.projects[num - 1]
-        : state.projects.find(p => p.title.toLowerCase().includes(arg) || p.id.includes(arg));
-      if (target) {
-        printTerminal(`Открываю «${escapeHtml(target.title)}» в Safari...`, "term-line-accent");
-        openProjectInSafari(target.id);
-      } else {
-        printTerminal(`Проект «${escapeHtml(arg)}» не найден. Введите projects для списка.`);
-      }
-    } else if (lower === "whoami") {
-      printTerminal(`<strong>${escapeHtml(state.profile.nickname)}</strong> — ${escapeHtml(state.profile.role)}<br/>GitHub: ${escapeHtml(state.profile.github)}`);
-    } else if (lower === "finder") {
-      openWindow("finder");
-      printTerminal("Finder открыт.", "term-line-accent");
-    } else if (lower === "admin") {
-      openWindow("admin");
-      printTerminal("Админ-панель открыта.", "term-line-accent");
-    } else if (lower === "theme") {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      setTheme(next);
-      printTerminal(`Тема переключена на: ${next}`, "term-line-accent");
-    } else if (lower === "clear") {
-      termOutput.innerHTML = "";
-    } else {
-      printTerminal(`zsh: command not found: ${escapeHtml(cmd)}. Введите <span class="term-line-accent">help</span>.`);
-    }
-  }
-
-  termForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    handleTerminalCommand(termInput.value);
-    termInput.value = "";
-  });
-
-  termInput.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowUp" && historyIndex > 0) {
-      historyIndex--;
-      termInput.value = cmdHistory[historyIndex];
-    } else if (e.key === "ArrowDown") {
-      if (historyIndex < cmdHistory.length - 1) {
-        historyIndex++;
-        termInput.value = cmdHistory[historyIndex];
-      } else {
-        historyIndex = cmdHistory.length;
-        termInput.value = "";
-      }
-    }
-  });
-
-  document.getElementById("terminal-body").addEventListener("click", () => {
-    termInput.focus();
+  document.getElementById("close-project-modal").addEventListener("click", closeProjectModal);
+  projectModal.addEventListener("click", (e) => {
+    if (e.target === projectModal) closeProjectModal();
   });
 
   // ---------------------------------------------------------
-  // 9. РАСШИРЕННАЯ АДМИН-ПАНЕЛЬ
+  // 5. Extended Admin Panel Modal (Password: 808)
   // ---------------------------------------------------------
+  const adminModal = document.getElementById("admin-modal");
   const adminBody = document.getElementById("admin-body");
   const adminHeaderActions = document.getElementById("admin-header-actions");
-  let isAdminUnlocked = sessionStorage.getItem("macos_admin_unlocked") === "1";
+
+  let isAdminUnlocked = sessionStorage.getItem("karacikov_admin_v5") === "1";
   let adminTab = "projects"; // "projects" | "categories" | "profile" | "system" | "export"
   let adminProjectFilter = "all";
-  let editingProjectId = null; // null | "NEW" | project.id
-  let editingCatId = null;     // null | "NEW" | cat.id
+  let editingProjectId = null;
+  let editingCatId = null;
   let adminToastText = "";
+
+  function openAdminModal() {
+    adminModal.classList.add("open");
+    adminModal.setAttribute("aria-hidden", "false");
+    renderAdminPanel();
+  }
+
+  function closeAdminModal() {
+    adminModal.classList.remove("open");
+    adminModal.setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("open-admin-btn").addEventListener("click", openAdminModal);
+  document.getElementById("footer-admin-btn").addEventListener("click", openAdminModal);
+  document.getElementById("close-admin-modal").addEventListener("click", closeAdminModal);
+  adminModal.addEventListener("click", (e) => {
+    if (e.target === adminModal) closeAdminModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeProjectModal();
+      closeAdminModal();
+    }
+  });
 
   function showAdminToast(msg) {
     adminToastText = msg;
@@ -765,8 +414,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       if (adminToastText === msg) {
         adminToastText = "";
-        const toastEl = document.getElementById("admin-toast");
-        if (toastEl) toastEl.textContent = "";
+        const el = document.getElementById("admin-toast");
+        if (el) el.textContent = "";
       }
     }, 3200);
   }
@@ -790,17 +439,14 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
     if (!isAdminUnlocked) {
       adminHeaderActions.innerHTML = "";
       adminBody.innerHTML = `
-        <div class="admin-lock-screen">
-          <div class="admin-lock-card">
-            <div class="admin-lock-icon">🔒</div>
-            <h3>Вход в Админ-панель</h3>
-            <p>Введите пароль администратора для расширенного управления проектами, категориями, профилем и оформлением.</p>
-            <form class="admin-lock-form" id="admin-login-form">
-              <input type="password" id="admin-pass-input" class="admin-input" placeholder="Пароль..." autocomplete="off" />
-              <button type="submit" class="btn-primary">Войти</button>
-              <div class="admin-error" id="admin-login-error"></div>
-            </form>
-          </div>
+        <div class="admin-lock-box">
+          <h3>Вход в Админ-панель</h3>
+          <p>Введите пароль администратора для редактирования проектов, категорий, текстов и экспорта на GitHub.</p>
+          <form id="admin-login-form" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="password" id="admin-pass-input" class="admin-input" placeholder="Пароль..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Войти</button>
+            <div class="admin-error" id="admin-login-error"></div>
+          </form>
         </div>
       `;
 
@@ -809,10 +455,10 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
 
       document.getElementById("admin-login-form").addEventListener("submit", (e) => {
         e.preventDefault();
-        const expectedPass = String(state.settings.adminPassword || "808");
-        if (passInput.value.trim() === expectedPass) {
+        const expected = String(state.settings.adminPassword || "808");
+        if (passInput.value.trim() === expected) {
           isAdminUnlocked = true;
-          sessionStorage.setItem("macos_admin_unlocked", "1");
+          sessionStorage.setItem("karacikov_admin_v5", "1");
           renderAdminPanel();
         } else {
           document.getElementById("admin-login-error").textContent = "Неверный пароль";
@@ -824,19 +470,18 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
     }
 
     adminHeaderActions.innerHTML = `
-      <button class="btn-secondary" id="admin-lock-btn" style="padding:4px 10px; font-size:11.5px;">Выйти</button>
+      <button class="btn btn-secondary btn-sm" id="admin-logout-btn">Выйти</button>
     `;
-    document.getElementById("admin-lock-btn").addEventListener("click", () => {
+    document.getElementById("admin-logout-btn").addEventListener("click", () => {
       isAdminUnlocked = false;
       editingProjectId = null;
       editingCatId = null;
-      sessionStorage.removeItem("macos_admin_unlocked");
+      sessionStorage.removeItem("karacikov_admin_v5");
       renderAdminPanel();
     });
 
     let tabHtml = "";
 
-    // ---------------- ВКЛАДКА 1: ПРОЕКТЫ ----------------
     if (adminTab === "projects") {
       let formHtml = "";
       if (editingProjectId !== null) {
@@ -859,7 +504,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
               tags: ["JavaScript"],
               primaryBtnText: defaultType === "bot" ? "Открыть бота ↗" : defaultType === "extension" ? "Открыть расширение ↗" : "Открыть сайт ↗",
               liveUrl: "https://",
-              secondaryBtnText: "Код на GitHub ↗",
+              secondaryBtnText: "GitHub ↗",
               repoUrl: state.profile.github
             }
           : state.projects.find(p => p.id === editingProjectId);
@@ -867,9 +512,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         if (item) {
           formHtml = `
             <form class="admin-form-card" id="admin-project-form">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>${isNew ? "Новый проект" : "Редактирование: " + escapeHtml(item.title)}</strong>
-              </div>
+              <strong>${isNew ? "Новый проект" : "Редактирование: " + escapeHtml(item.title)}</strong>
               <div class="admin-form-grid">
                 <div class="admin-field">
                   <label>Категория</label>
@@ -881,25 +524,25 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
                 </div>
                 <div class="admin-field">
                   <label>Название проекта</label>
-                  <input class="admin-input" name="title" required value="${escapeHtml(item.title)}" placeholder="Например: Бот-помощник" />
+                  <input class="admin-input" name="title" required value="${escapeHtml(item.title)}" placeholder="Например: Бот-планировщик" />
                 </div>
                 <div class="admin-field">
-                  <label>Подзаголовок / Версия / Юзернейм</label>
-                  <input class="admin-input" name="subtitle" value="${escapeHtml(item.subtitle || "")}" placeholder="@my_bot или v1.0" />
+                  <label>Подзаголовок / Версия / @username</label>
+                  <input class="admin-input" name="subtitle" value="${escapeHtml(item.subtitle || "")}" placeholder="@bot_name или v1.0" />
                 </div>
                 <div class="admin-field">
-                  <label>Плашка / Статус в обзоре</label>
-                  <input class="admin-input" name="status" value="${escapeHtml(item.status || "")}" placeholder="Telegram Bot / Manifest V3 / Web App" />
+                  <label>Плашка / Статус</label>
+                  <input class="admin-input" name="status" value="${escapeHtml(item.status || "")}" placeholder="Telegram Bot / Manifest V3" />
                 </div>
                 <div class="admin-field">
                   <label>Иконка (эмодзи)</label>
-                  <input class="admin-input" name="icon" id="admin-icon-input" value="${escapeHtml(item.icon)}" placeholder="🤖" />
+                  <input class="admin-input" name="icon" id="admin-icon-input" value="${escapeHtml(item.icon)}" />
                   <div class="emoji-picker-row">
                     ${EMOJI_PRESETS.map(em => `<button type="button" class="emoji-pick-btn" data-pick-emoji="${em}">${em}</button>`).join("")}
                   </div>
                 </div>
                 <div class="admin-field">
-                  <label>Цвет иконки</label>
+                  <label>Фон карточки</label>
                   <div class="color-presets">
                     ${COLOR_PRESETS.map(c => `
                       <button type="button" class="color-preset-btn ${item.color === c ? "active" : ""}" data-pick-color="${c}" style="background:${c};"></button>
@@ -910,20 +553,20 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
                 <div class="admin-field full">
                   <label class="admin-checkbox-row">
                     <input type="checkbox" name="featured" ${item.featured ? "checked" : ""} />
-                    <span>Закрепить проект сверху списка (★ Рекомендуемый)</span>
+                    <span>Закрепить проект сверху списка (★ Топ)</span>
                   </label>
                 </div>
                 <div class="admin-field full">
-                  <label>Краткое описание (для карточки в Finder)</label>
+                  <label>Краткое описание (на карточке)</label>
                   <textarea class="admin-textarea" name="shortDesc" required>${escapeHtml(item.shortDesc)}</textarea>
                 </div>
                 <div class="admin-field full">
-                  <label>Полное описание (для обзора в Safari)</label>
-                  <textarea class="admin-textarea" name="fullDesc">${escapeHtml(item.fullDesc)}</textarea>
+                  <label>Полное описание (в окне «Подробнее»)</label>
+                  <textarea class="admin-textarea" name="fullDesc">${escapeHtml(item.fullDesc || "")}</textarea>
                 </div>
                 <div class="admin-field full">
-                  <label>Ссылка на скриншот / баннер (необязательно)</label>
-                  <input class="admin-input" name="previewImage" value="${escapeHtml(item.previewImage || "")}" placeholder="https://... (прямая ссылка на картинку)" />
+                  <label>Ссылка на скриншот / обложку (необязательно)</label>
+                  <input class="admin-input" name="previewImage" value="${escapeHtml(item.previewImage || "")}" placeholder="https://..." />
                 </div>
                 <div class="admin-field full">
                   <label>Основные возможности (каждая с новой строки)</label>
@@ -931,28 +574,28 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
                 </div>
                 <div class="admin-field full">
                   <label>Технологии / теги (через запятую)</label>
-                  <input class="admin-input" name="tags" value="${escapeHtml((item.tags || []).join(", "))}" placeholder="Telegram API, Python, JS" />
+                  <input class="admin-input" name="tags" value="${escapeHtml((item.tags || []).join(", "))}" />
                 </div>
                 <div class="admin-field">
                   <label>Текст главной кнопки</label>
-                  <input class="admin-input" name="primaryBtnText" value="${escapeHtml(item.primaryBtnText || "Открыть ↗")}" placeholder="Открыть бота ↗ / Открыть сайт ↗" />
+                  <input class="admin-input" name="primaryBtnText" value="${escapeHtml(item.primaryBtnText || "Открыть ↗")}" />
                 </div>
                 <div class="admin-field">
                   <label>Главная ссылка (URL)</label>
-                  <input class="admin-input" name="liveUrl" value="${escapeHtml(item.liveUrl)}" placeholder="https://t.me/..." />
+                  <input class="admin-input" name="liveUrl" value="${escapeHtml(item.liveUrl)}" />
                 </div>
                 <div class="admin-field">
-                  <label>Текст второй кнопки (например GitHub)</label>
-                  <input class="admin-input" name="secondaryBtnText" value="${escapeHtml(item.secondaryBtnText || "Код на GitHub ↗")}" placeholder="Код на GitHub ↗" />
+                  <label>Текст второй кнопки</label>
+                  <input class="admin-input" name="secondaryBtnText" value="${escapeHtml(item.secondaryBtnText || "GitHub ↗")}" />
                 </div>
                 <div class="admin-field">
-                  <label>Вторая ссылка (оставьте пустой, чтобы скрыть кнопку)</label>
-                  <input class="admin-input" name="repoUrl" value="${escapeHtml(item.repoUrl || "")}" placeholder="https://github.com/..." />
+                  <label>Вторая ссылка (оставьте пустой, чтобы скрыть)</label>
+                  <input class="admin-input" name="repoUrl" value="${escapeHtml(item.repoUrl || "")}" />
                 </div>
               </div>
               <div style="display:flex; gap:10px; margin-top:4px;">
-                <button type="submit" class="btn-primary" style="flex:0 1 190px;">Сохранить проект</button>
-                <button type="button" class="btn-secondary" id="admin-cancel-project" style="flex:0 1 140px;">Отмена</button>
+                <button type="submit" class="btn btn-primary btn-sm">Сохранить проект</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="admin-cancel-project">Отмена</button>
               </div>
             </form>
           `;
@@ -972,46 +615,40 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
               return `<button class="admin-filter-pill ${adminProjectFilter === c.id ? "active" : ""}" data-adm-filter="${escapeHtml(c.id)}">${escapeHtml(c.sidebarName)} (${cnt})</button>`;
             }).join("")}
           </div>
-          <button class="btn-primary" id="admin-add-project-btn" style="flex:0 0 auto; padding:8px 14px;">+ Добавить проект</button>
+          <button class="btn btn-primary btn-sm" id="admin-add-project-btn">+ Добавить проект</button>
         </div>
         ${formHtml}
         <div class="admin-list">
-          ${visibleProjects.map((p) => {
+          ${visibleProjects.map(p => {
             const globalIdx = state.projects.indexOf(p);
             const cat = getCategoryInfo(p.type);
             return `
               <div class="admin-row">
                 <div class="admin-row-info">
-                  <div class="pc-icon" style="background:${escapeHtml(p.color)}; width:36px; height:36px; font-size:18px;">${escapeHtml(p.icon)}</div>
+                  <div class="admin-row-icon" style="background:${escapeHtml(p.color)};">${escapeHtml(p.icon)}</div>
                   <div class="admin-row-text">
-                    <h4>
-                      ${p.featured ? "★ " : ""}${escapeHtml(p.title)}
-                      <span class="pc-badge" style="margin-left:6px; background:${hexToRgba(cat.color, 0.18)}; color:${escapeHtml(cat.color)};">${escapeHtml(cat.badgeName)}</span>
-                    </h4>
+                    <h4>${p.featured ? "★ " : ""}${escapeHtml(p.title)} <span class="tag-chip" style="margin-left:6px;">${escapeHtml(cat.badgeName)}</span></h4>
                     <p>${escapeHtml(p.shortDesc)}</p>
                   </div>
                 </div>
                 <div class="admin-row-btns">
-                  <button class="btn-secondary" data-move-up="${globalIdx}" ${globalIdx === 0 ? "disabled" : ""} title="Выше">↑</button>
-                  <button class="btn-secondary" data-move-down="${globalIdx}" ${globalIdx === state.projects.length - 1 ? "disabled" : ""} title="Ниже">↓</button>
-                  <button class="btn-secondary" data-dup-proj="${escapeHtml(p.id)}" title="Создать копию">Копия</button>
-                  <button class="btn-secondary" data-edit-proj="${escapeHtml(p.id)}">Изменить</button>
-                  <button class="btn-danger" data-del-proj="${escapeHtml(p.id)}">Удалить</button>
+                  <button class="btn btn-secondary btn-sm" data-move-up="${globalIdx}" ${globalIdx === 0 ? "disabled" : ""}>↑</button>
+                  <button class="btn btn-secondary btn-sm" data-move-down="${globalIdx}" ${globalIdx === state.projects.length - 1 ? "disabled" : ""}>↓</button>
+                  <button class="btn btn-secondary btn-sm" data-dup-proj="${escapeHtml(p.id)}">Копия</button>
+                  <button class="btn btn-secondary btn-sm" data-edit-proj="${escapeHtml(p.id)}">Изменить</button>
+                  <button class="btn btn-danger btn-sm" data-del-proj="${escapeHtml(p.id)}">Удалить</button>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
       `;
-    }
-
-    // ---------------- ВКЛАДКА 2: КАТЕГОРИИ ----------------
-    else if (adminTab === "categories") {
+    } else if (adminTab === "categories") {
       let catFormHtml = "";
       if (editingCatId !== null) {
         const isNewCat = editingCatId === "NEW";
         const catObj = isNewCat
-          ? { id: "cat-" + Date.now(), sidebarName: "", badgeName: "", color: "#0EA5E9" }
+          ? { id: "cat-" + Date.now(), sidebarName: "", badgeName: "", color: "#007AFF" }
           : state.categories.find(c => c.id === editingCatId);
 
         if (catObj) {
@@ -1020,7 +657,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
               <strong>${isNewCat ? "Новая категория" : "Редактирование категории"}</strong>
               <div class="admin-form-grid">
                 <div class="admin-field">
-                  <label>Название в меню Finder (множ. число)</label>
+                  <label>Название вкладки (множ. число)</label>
                   <input class="admin-input" name="sidebarName" required value="${escapeHtml(catObj.sidebarName)}" placeholder="Например: Telegram боты" />
                 </div>
                 <div class="admin-field">
@@ -1028,16 +665,13 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
                   <input class="admin-input" name="badgeName" required value="${escapeHtml(catObj.badgeName)}" placeholder="Например: Telegram бот" />
                 </div>
                 <div class="admin-field full">
-                  <label>Цвет категории (HEX)</label>
-                  <div style="display:flex; gap:10px; align-items:center;">
-                    <input type="color" name="color" value="${escapeHtml(catObj.color)}" style="width:44px; height:36px; border:none; background:transparent; cursor:pointer;" />
-                    <span style="font-size:12.5px; color:var(--text-secondary);">Этот цвет используется для точки в меню и плашки на карточке проекта.</span>
-                  </div>
+                  <label>Акцентный цвет (HEX)</label>
+                  <input type="color" name="color" value="${escapeHtml(catObj.color)}" style="width:46px; height:36px; border:none; background:transparent; cursor:pointer;" />
                 </div>
               </div>
               <div style="display:flex; gap:10px;">
-                <button type="submit" class="btn-primary" style="flex:0 1 180px;">Сохранить категорию</button>
-                <button type="button" class="btn-secondary" id="admin-cancel-cat" style="flex:0 1 140px;">Отмена</button>
+                <button type="submit" class="btn btn-primary btn-sm">Сохранить категорию</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="admin-cancel-cat">Отмена</button>
               </div>
             </form>
           `;
@@ -1046,8 +680,8 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
 
       tabHtml = `
         <div class="admin-toolbar-row">
-          <span style="font-size:13px; color:var(--text-secondary);">Категории отображаются в левом меню Finder и доступны при создании проектов.</span>
-          <button class="btn-primary" id="admin-add-cat-btn" style="flex:0 0 auto; padding:8px 14px;">+ Добавить категорию</button>
+          <span style="font-size:13px; color:var(--text-secondary);">Управляйте разделами портфолио (Сайты, Telegram боты, Расширения и др.).</span>
+          <button class="btn btn-primary btn-sm" id="admin-add-cat-btn">+ Добавить категорию</button>
         </div>
         ${catFormHtml}
         <div class="admin-list">
@@ -1056,130 +690,120 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
             return `
               <div class="admin-row">
                 <div class="admin-row-info">
-                  <span class="sb-dot" style="background:${escapeHtml(c.color)}; width:14px; height:14px;"></span>
+                  <span style="width:14px; height:14px; border-radius:50%; background:${escapeHtml(c.color)}; display:inline-block;"></span>
                   <div class="admin-row-text">
-                    <h4>${escapeHtml(c.sidebarName)} <span class="pc-badge" style="margin-left:6px; background:${hexToRgba(c.color, 0.18)}; color:${escapeHtml(c.color)};">${escapeHtml(c.badgeName)}</span></h4>
-                    <p>ID: ${escapeHtml(c.id)} • Проектов в категории: ${cnt}</p>
+                    <h4>${escapeHtml(c.sidebarName)} <span class="tag-chip" style="margin-left:6px;">${escapeHtml(c.badgeName)}</span></h4>
+                    <p>Проектов в разделе: ${cnt}</p>
                   </div>
                 </div>
                 <div class="admin-row-btns">
-                  <button class="btn-secondary" data-edit-cat="${escapeHtml(c.id)}">Изменить</button>
-                  <button class="btn-danger" data-del-cat="${escapeHtml(c.id)}">Удалить</button>
+                  <button class="btn btn-secondary btn-sm" data-edit-cat="${escapeHtml(c.id)}">Изменить</button>
+                  <button class="btn btn-danger btn-sm" data-del-cat="${escapeHtml(c.id)}">Удалить</button>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
       `;
-    }
-
-    // ---------------- ВКЛАДКА 3: ПРОФИЛЬ И ОБО МНЕ ----------------
-    else if (adminTab === "profile") {
+    } else if (adminTab === "profile") {
       tabHtml = `
         <form class="admin-form-card" id="admin-profile-form">
           <div class="admin-form-grid">
             <div class="admin-field">
-              <label>Заголовок страницы (вкладка браузера)</label>
-              <input class="admin-input" name="siteTitle" value="${escapeHtml(state.profile.siteTitle || "karacikov — macOS Portfolio")}" />
+              <label>Заголовок вкладки браузера</label>
+              <input class="admin-input" name="siteTitle" value="${escapeHtml(state.profile.siteTitle || "")}" />
             </div>
             <div class="admin-field">
-              <label>Символ логотипа в верхнем меню (1-2 символа)</label>
+              <label>Символ логотипа (1-2 символа)</label>
               <input class="admin-input" name="badgeText" maxlength="3" value="${escapeHtml(state.profile.badgeText || "K")}" />
             </div>
             <div class="admin-field">
               <label>Никнейм</label>
-              <input class="admin-input" name="nickname" value="${escapeHtml(state.profile.nickname)}" />
+              <input class="admin-input" name="nickname" value="${escapeHtml(state.profile.nickname || "")}" />
             </div>
             <div class="admin-field">
-              <label>Специализация / статус</label>
-              <input class="admin-input" name="role" value="${escapeHtml(state.profile.role)}" />
+              <label>Плашка статуса в шапке</label>
+              <input class="admin-input" name="statusPill" value="${escapeHtml(state.profile.statusPill || "")}" />
+            </div>
+            <div class="admin-field full">
+              <label>Главный заголовок (Hero)</label>
+              <input class="admin-input" name="heroHeadline" value="${escapeHtml(state.profile.heroHeadline || "")}" />
+            </div>
+            <div class="admin-field full">
+              <label>Подзаголовок на первом экране</label>
+              <textarea class="admin-textarea" name="heroDescription">${escapeHtml(state.profile.heroDescription || "")}</textarea>
             </div>
             <div class="admin-field">
               <label>Ссылка на GitHub</label>
-              <input class="admin-input" name="github" value="${escapeHtml(state.profile.github)}" />
+              <input class="admin-input" name="github" value="${escapeHtml(state.profile.github || "")}" />
             </div>
             <div class="admin-field">
               <label>Ссылка на Telegram</label>
-              <input class="admin-input" name="telegram" value="${escapeHtml(state.profile.telegram)}" />
+              <input class="admin-input" name="telegram" value="${escapeHtml(state.profile.telegram || "")}" />
             </div>
             <div class="admin-field">
               <label>Доп. контакт — название (необязательно)</label>
-              <input class="admin-input" name="extraContactLabel" value="${escapeHtml(state.profile.extraContactLabel || "")}" placeholder="Например: Telegram канал или Email" />
+              <input class="admin-input" name="extraContactLabel" value="${escapeHtml(state.profile.extraContactLabel || "")}" />
             </div>
             <div class="admin-field">
               <label>Доп. контакт — ссылка</label>
-              <input class="admin-input" name="extraContactUrl" value="${escapeHtml(state.profile.extraContactUrl || "")}" placeholder="https://..." />
+              <input class="admin-input" name="extraContactUrl" value="${escapeHtml(state.profile.extraContactUrl || "")}" />
             </div>
             <div class="admin-field full">
-              <label>Заголовок раздела «Обо мне»</label>
-              <input class="admin-input" name="aboutTitle" value="${escapeHtml(state.profile.aboutTitle)}" />
+              <label>Заголовок блока «О себе»</label>
+              <input class="admin-input" name="aboutTitle" value="${escapeHtml(state.profile.aboutTitle || "")}" />
             </div>
             <div class="admin-field full">
-              <label>Текст «Обо мне» (каждый абзац с новой строки)</label>
-              <textarea class="admin-textarea" style="min-height:95px;" name="aboutParagraphs">${escapeHtml(state.profile.aboutParagraphs.join("\n"))}</textarea>
+              <label>Текст «О себе» (каждый абзац с новой строки)</label>
+              <textarea class="admin-textarea" style="min-height:90px;" name="aboutParagraphs">${escapeHtml((state.profile.aboutParagraphs || []).join("\n"))}</textarea>
             </div>
             <div class="admin-field full">
-              <label>Навыки и направления (каждый пункт с новой строки)</label>
-              <textarea class="admin-textarea" style="min-height:95px;" name="skills">${escapeHtml(state.profile.skills.join("\n"))}</textarea>
+              <label>Навыки и стек (каждый пункт с новой строки)</label>
+              <textarea class="admin-textarea" style="min-height:90px;" name="skills">${escapeHtml((state.profile.skills || []).join("\n"))}</textarea>
             </div>
           </div>
-          <div style="margin-top:6px;">
-            <button type="submit" class="btn-primary" style="flex:0 1 210px;">Сохранить профиль</button>
+          <div style="margin-top:4px;">
+            <button type="submit" class="btn btn-primary btn-sm">Сохранить профиль</button>
           </div>
         </form>
       `;
-    }
-
-    // ---------------- ВКЛАДКА 4: СИСТЕМА И ВИД ----------------
-    else if (adminTab === "system") {
+    } else if (adminTab === "system") {
       tabHtml = `
         <form class="admin-form-card" id="admin-system-form">
           <div class="admin-form-grid">
             <div class="admin-field">
-              <label>Тема по умолчанию (для новых посетителей)</label>
+              <label>Тема по умолчанию</label>
               <select class="admin-select" name="defaultTheme">
                 <option value="dark" ${state.settings.defaultTheme === "dark" ? "selected" : ""}>Тёмная тема</option>
                 <option value="light" ${state.settings.defaultTheme === "light" ? "selected" : ""}>Светлая тема</option>
               </select>
             </div>
             <div class="admin-field">
-              <label>Обои по умолчанию</label>
-              <select class="admin-select" name="defaultWallpaper">
-                <option value="sequoia" ${state.settings.defaultWallpaper === "sequoia" ? "selected" : ""}>Sequoia Sunset</option>
-                <option value="sonoma" ${state.settings.defaultWallpaper === "sonoma" ? "selected" : ""}>Sonoma Horizon</option>
-                <option value="aurora" ${state.settings.defaultWallpaper === "aurora" ? "selected" : ""}>Midnight Aurora</option>
-                <option value="ocean" ${state.settings.defaultWallpaper === "ocean" ? "selected" : ""}>Monterey Blue</option>
-              </select>
-            </div>
-            <div class="admin-field">
-              <label>Подпись в Пункте управления</label>
-              <input class="admin-input" name="footerNote" value="${escapeHtml(state.settings.footerNote || "macOS Portfolio • karacikov")}" />
-            </div>
-            <div class="admin-field">
               <label>Пароль от Админ-панели</label>
               <input class="admin-input" name="adminPassword" required value="${escapeHtml(state.settings.adminPassword || "808")}" />
             </div>
+            <div class="admin-field full">
+              <label>Текст в подвале сайта (Footer)</label>
+              <input class="admin-input" name="footerNote" value="${escapeHtml(state.settings.footerNote || "")}" />
+            </div>
           </div>
-          <div style="margin-top:6px;">
-            <button type="submit" class="btn-primary" style="flex:0 1 220px;">Применить настройки</button>
+          <div style="margin-top:4px;">
+            <button type="submit" class="btn btn-primary btn-sm">Применить настройки</button>
           </div>
         </form>
       `;
-    }
-
-    // ---------------- ВКЛАДКА 5: СОХРАНИТЬ ДЛЯ GITHUB ----------------
-    else if (adminTab === "export") {
+    } else if (adminTab === "export") {
       const codeStr = generateProjectsJsContent();
       tabHtml = `
         <div class="admin-form-card">
-          <strong>Публикация изменений на GitHub Pages</strong>
-          <p style="font-size:13px; color:var(--text-secondary); line-height:1.5;">
-            Все правки сразу работают у вас в браузере. Чтобы обновить сайт для всех посетителей на GitHub Pages, скачайте обновлённый файл <strong>projects.js</strong> (или скопируйте код ниже) и замените им старый <code>projects.js</code> в репозитории.
+          <strong>Сохранение изменений для GitHub Pages</strong>
+          <p style="font-size:13px; color:var(--text-secondary);">
+            Все изменения сразу применяются в вашем браузере. Чтобы обновить сайт для всех посетителей на GitHub, скачайте обновлённый файл <strong>projects.js</strong> и замените им старый файл в репозитории.
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <button class="btn-primary" id="admin-download-js" style="flex:0 1 auto; padding:8px 16px;">Скачать projects.js</button>
-            <button class="btn-secondary" id="admin-copy-js" style="flex:0 1 auto; padding:8px 16px;">Скопировать код</button>
-            <button class="btn-danger" id="admin-reset-data" style="flex:0 1 auto; padding:8px 16px;">Сбросить к исходным</button>
+            <button class="btn btn-primary btn-sm" id="admin-download-js">Скачать projects.js</button>
+            <button class="btn btn-secondary btn-sm" id="admin-copy-js">Скопировать код</button>
+            <button class="btn btn-danger btn-sm" id="admin-reset-data">Сбросить к исходным</button>
           </div>
           <textarea class="admin-textarea admin-code-box" readonly id="admin-export-code">${escapeHtml(codeStr)}</textarea>
         </div>
@@ -1191,8 +815,8 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         <div class="admin-tabs">
           <button class="admin-tab ${adminTab === "projects" ? "active" : ""}" data-admin-tab="projects">Проекты (${state.projects.length})</button>
           <button class="admin-tab ${adminTab === "categories" ? "active" : ""}" data-admin-tab="categories">Категории (${state.categories.length})</button>
-          <button class="admin-tab ${adminTab === "profile" ? "active" : ""}" data-admin-tab="profile">Профиль и Обо мне</button>
-          <button class="admin-tab ${adminTab === "system" ? "active" : ""}" data-admin-tab="system">Система и Вид</button>
+          <button class="admin-tab ${adminTab === "profile" ? "active" : ""}" data-admin-tab="profile">Профиль и тексты</button>
+          <button class="admin-tab ${adminTab === "system" ? "active" : ""}" data-admin-tab="system">Настройки</button>
           <button class="admin-tab ${adminTab === "export" ? "active" : ""}" data-admin-tab="export">Сохранить для GitHub</button>
         </div>
         <span class="admin-toast" id="admin-toast">${escapeHtml(adminToastText)}</span>
@@ -1200,7 +824,6 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       ${tabHtml}
     `;
 
-    // Навигация вкладок админки
     adminBody.querySelectorAll("[data-admin-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         adminTab = btn.dataset.adminTab;
@@ -1210,7 +833,6 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       });
     });
 
-    // Фильтр внутри вкладки Проекты
     adminBody.querySelectorAll("[data-adm-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         adminProjectFilter = btn.dataset.admFilter;
@@ -1219,7 +841,6 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       });
     });
 
-    // Обработчики проектов
     const addBtn = document.getElementById("admin-add-project-btn");
     if (addBtn) {
       addBtn.addEventListener("click", () => {
@@ -1257,14 +878,8 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       projForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(projForm);
-        const featuresList = String(fd.get("features") || "")
-          .split("\n")
-          .map(s => s.trim())
-          .filter(Boolean);
-        const tagsList = String(fd.get("tags") || "")
-          .split(",")
-          .map(s => s.trim())
-          .filter(Boolean);
+        const featuresList = String(fd.get("features") || "").split("\n").map(s => s.trim()).filter(Boolean);
+        const tagsList = String(fd.get("tags") || "").split(",").map(s => s.trim()).filter(Boolean);
 
         const updatedObj = {
           id: editingProjectId === "NEW" ? "proj-" + Date.now() : editingProjectId,
@@ -1282,15 +897,15 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
           tags: tagsList.length ? tagsList : ["Project"],
           primaryBtnText: String(fd.get("primaryBtnText") || "Открыть ↗").trim(),
           liveUrl: String(fd.get("liveUrl") || "#").trim(),
-          secondaryBtnText: String(fd.get("secondaryBtnText") || "Код на GitHub ↗").trim(),
+          secondaryBtnText: String(fd.get("secondaryBtnText") || "GitHub ↗").trim(),
           repoUrl: String(fd.get("repoUrl") || "").trim()
         };
 
         if (editingProjectId === "NEW") {
           state.projects.unshift(updatedObj);
         } else {
-          const index = state.projects.findIndex(p => p.id === editingProjectId);
-          if (index !== -1) state.projects[index] = updatedObj;
+          const idx = state.projects.findIndex(p => p.id === editingProjectId);
+          if (idx !== -1) state.projects[idx] = updatedObj;
         }
 
         editingProjectId = null;
@@ -1315,7 +930,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         copy.title = orig.title + " (копия)";
         state.projects.unshift(copy);
         savePortfolioData();
-        showAdminToast("Создана копия проекта ✓");
+        showAdminToast("Создана копия ✓");
       });
     });
 
@@ -1355,7 +970,6 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       });
     });
 
-    // Обработчики категорий
     const addCatBtn = document.getElementById("admin-add-cat-btn");
     if (addCatBtn) {
       addCatBtn.addEventListener("click", () => {
@@ -1381,7 +995,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
           id: editingCatId === "NEW" ? "cat-" + Date.now() : editingCatId,
           sidebarName: String(fd.get("sidebarName") || "").trim(),
           badgeName: String(fd.get("badgeName") || "").trim(),
-          color: String(fd.get("color") || "#0EA5E9").trim()
+          color: String(fd.get("color") || "#007AFF").trim()
         };
 
         if (editingCatId === "NEW") {
@@ -1415,24 +1029,25 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         if (!cat) return;
         if (confirm(`Удалить категорию «${cat.sidebarName}»?`)) {
           state.categories = state.categories.filter(c => c.id !== id);
-          if (currentFinderFilter === id) currentFinderFilter = "all";
+          if (currentCategory === id) currentCategory = "all";
           savePortfolioData();
           showAdminToast("Категория удалена");
         }
       });
     });
 
-    // Обработчик вкладки Профиль
     const profileForm = document.getElementById("admin-profile-form");
     if (profileForm) {
       profileForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(profileForm);
         state.profile = {
-          siteTitle: String(fd.get("siteTitle") || "karacikov — macOS Portfolio").trim(),
+          siteTitle: String(fd.get("siteTitle") || "").trim(),
           badgeText: String(fd.get("badgeText") || "K").trim() || "K",
           nickname: String(fd.get("nickname") || "karacikov").trim(),
-          role: String(fd.get("role") || "").trim(),
+          statusPill: String(fd.get("statusPill") || "").trim(),
+          heroHeadline: String(fd.get("heroHeadline") || "").trim(),
+          heroDescription: String(fd.get("heroDescription") || "").trim(),
           github: String(fd.get("github") || "").trim(),
           telegram: String(fd.get("telegram") || "").trim(),
           extraContactLabel: String(fd.get("extraContactLabel") || "").trim(),
@@ -1446,7 +1061,6 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       });
     }
 
-    // Обработчик вкладки Система и Вид
     const sysForm = document.getElementById("admin-system-form");
     if (sysForm) {
       sysForm.addEventListener("submit", (e) => {
@@ -1454,18 +1068,15 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         const fd = new FormData(sysForm);
         state.settings = {
           defaultTheme: fd.get("defaultTheme") === "light" ? "light" : "dark",
-          defaultWallpaper: String(fd.get("defaultWallpaper") || "sequoia").trim(),
-          footerNote: String(fd.get("footerNote") || "macOS Portfolio • karacikov").trim(),
-          adminPassword: String(fd.get("adminPassword") || "808").trim() || "808"
+          adminPassword: String(fd.get("adminPassword") || "808").trim() || "808",
+          footerNote: String(fd.get("footerNote") || "").trim()
         };
         setTheme(state.settings.defaultTheme);
-        setWallpaper(state.settings.defaultWallpaper);
         savePortfolioData();
-        showAdminToast("Системные настройки сохранены ✓");
+        showAdminToast("Настройки сохранены ✓");
       });
     }
 
-    // Обработчики вкладки Экспорт
     const dlBtn = document.getElementById("admin-download-js");
     if (dlBtn) {
       dlBtn.addEventListener("click", () => {
@@ -1503,133 +1114,18 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         if (confirm("Сбросить локальные изменения и вернуть данные из файла projects.js?")) {
           localStorage.removeItem(STORAGE_KEY);
           state = loadPortfolioData();
-          refreshAllViews();
+          renderAll();
           showAdminToast("Сброшено к исходным данным");
         }
       });
     }
   }
 
-  // ---------------------------------------------------------
-  // 10. Навигация: Desktop Icons, Dock & Menu Bar Actions
-  // ---------------------------------------------------------
-  function handleShortcut(action) {
-    if (action === "sites") {
-      openWindow("finder");
-      renderFinder("site", "");
-    } else if (action === "bots") {
-      openWindow("finder");
-      renderFinder("bot", "");
-    } else if (action === "extensions") {
-      openWindow("finder");
-      renderFinder("extension", "");
-    } else if (action === "about") {
-      openWindow("textedit");
-    } else if (action === "terminal") {
-      openWindow("terminal");
-    }
+  function renderAll() {
+    renderHeroAndProfile();
+    renderCategoryTabs();
+    renderProjectsGrid();
   }
 
-  document.querySelectorAll("[data-desktop-action]").forEach(btn => {
-    btn.addEventListener("click", () => handleShortcut(btn.dataset.desktopAction));
-  });
-
-  document.querySelectorAll("[data-dock-app]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const appKey = btn.dataset.dockApp;
-      const winEl = windows[appKey];
-      if (!winEl) return;
-      if (!winEl.classList.contains("hidden-window") && activeWindowId === winEl.id) {
-        closeWindow(winEl.id);
-      } else {
-        openWindow(appKey);
-      }
-    });
-  });
-
-  document.querySelectorAll("[data-dock-action]").forEach(btn => {
-    btn.addEventListener("click", () => handleShortcut(btn.dataset.dockAction));
-  });
-
-  document.querySelectorAll("[data-open-window]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      closeAllMenus();
-      openWindow(btn.dataset.openWindow);
-    });
-  });
-
-  document.querySelectorAll("[data-action]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const act = btn.dataset.action;
-      closeAllMenus();
-
-      switch (act) {
-        case "about":
-          openWindow("textedit");
-          break;
-        case "open-all":
-          Object.keys(windows).forEach(openWindow);
-          break;
-        case "minimize-all":
-          Object.values(windows).forEach(w => closeWindow(w.id));
-          break;
-        case "reload":
-          location.reload();
-          break;
-        case "finder-all":
-          openWindow("finder");
-          renderFinder("all", "");
-          break;
-        case "finder-sites":
-          openWindow("finder");
-          renderFinder("site", "");
-          break;
-        case "finder-bots":
-          openWindow("finder");
-          renderFinder("bot", "");
-          break;
-        case "finder-extensions":
-          openWindow("finder");
-          renderFinder("extension", "");
-          break;
-        case "close-active":
-          if (activeWindowId) closeWindow(activeWindowId);
-          break;
-        case "theme-light":
-          setTheme("light");
-          break;
-        case "theme-dark":
-          setTheme("dark");
-          break;
-        case "cascade-windows":
-          Object.values(windows).forEach((w, i) => {
-            w.classList.remove("hidden-window", "maximized");
-            w.style.top = `${42 + i * 24}px`;
-            w.style.left = `${44 + i * 32}px`;
-            focusWindow(w);
-          });
-          updateDockIndicators();
-          break;
-        case "help-terminal":
-          openWindow("terminal");
-          handleTerminalCommand("help");
-          break;
-      }
-    });
-  });
-
-  function refreshAllViews() {
-    document.title = state.profile.siteTitle || "karacikov — macOS Portfolio";
-    document.getElementById("brand-badge-text").textContent = state.profile.badgeText || "K";
-    document.getElementById("cc-footer-text").textContent = state.settings.footerNote || "macOS Portfolio • karacikov";
-    document.getElementById("terminal-window-title").textContent = `${state.profile.nickname} — -zsh — 80×24`;
-    document.getElementById("terminal-prompt-label").textContent = `${state.profile.nickname}@macbook ~ %`;
-    document.getElementById("dock-github-link").href = state.profile.github;
-    renderFinder(currentFinderFilter, currentSearchQuery);
-    renderSafariHome();
-    renderTextEdit();
-  }
-
-  refreshAllViews();
-  updateDockIndicators();
+  renderAll();
 });
