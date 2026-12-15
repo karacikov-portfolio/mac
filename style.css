@@ -190,8 +190,9 @@ html[data-theme="light"] .menu-btn.is-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
+  min-width: 17px;
   height: 17px;
+  padding: 0 4px;
   border-radius: 4px;
   background: #007AFF;
   color: #FFFFFF;
@@ -373,11 +374,11 @@ html[data-theme="light"] .menu-btn.is-open {
 
 .desktop-icons {
   position: absolute;
-  top: 44px;
-  right: 18px;
+  top: 42px;
+  right: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   z-index: 2;
 }
 
@@ -386,16 +387,16 @@ html[data-theme="light"] .menu-btn.is-open {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 10px;
-  padding: 6px 4px;
+  padding: 5px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
   color: #FFFFFF;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   transition: background 0.15s ease;
 }
@@ -406,8 +407,8 @@ html[data-theme="light"] .menu-btn.is-open {
 }
 
 .desktop-icon .icon-box {
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -415,13 +416,13 @@ html[data-theme="light"] .menu-btn.is-open {
 }
 
 /* =========================================================
-   macOS Windows (Увеличенный размер + ограничение по экрану)
+   macOS Windows
    ========================================================= */
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
-  max-width: calc(100vw - 135px);
+  max-width: calc(100vw - 130px);
   max-height: calc(100vh - 122px);
   border-radius: 14px;
   background: var(--glass-bg);
@@ -530,7 +531,7 @@ html[data-theme="light"] .menu-btn.is-open {
 
 .finder-layout {
   display: grid;
-  grid-template-columns: 205px 1fr;
+  grid-template-columns: 215px 1fr;
   overflow: hidden;
 }
 
@@ -586,16 +587,10 @@ html[data-theme="light"] .menu-btn.is-open {
   flex-shrink: 0;
 }
 
-.sb-blue   { background: #38BDF8; }
-.sb-cyan   { background: #06B6D4; }
-.sb-purple { background: #A855F7; }
-.sb-orange { background: #F59E0B; }
-.sb-green  { background: #22C55E; }
-
 .sb-count {
   margin-left: auto;
   font-size: 11px;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .finder-content {
@@ -646,27 +641,45 @@ html[data-theme="light"] .menu-btn.is-open {
   flex-shrink: 0;
 }
 
+.pc-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .pc-badge {
   font-size: 11px;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(10, 132, 255, 0.16);
-  color: var(--accent);
 }
 
-.pc-badge.ext {
-  background: rgba(168, 85, 247, 0.18);
-  color: #C084FC;
+.pc-pin {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #FBBF24;
 }
 
-html[data-theme="light"] .pc-badge.ext {
-  color: #7E22CE;
+.pc-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .pc-title {
   font-size: 15.5px;
   font-weight: 700;
+}
+
+.pc-subtitle {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
 }
 
 .pc-desc {
@@ -760,7 +773,7 @@ html[data-theme="light"] .pc-badge.ext {
 
 .contact-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
 }
 
@@ -863,6 +876,15 @@ html[data-theme="light"] .pc-badge.ext {
   font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.5;
+}
+
+.safari-preview-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border-strong);
+  margin-bottom: 16px;
 }
 
 .safari-section-title {
@@ -1014,7 +1036,7 @@ html[data-theme="light"] .pc-badge.ext {
 }
 
 /* =========================================================
-   Admin Panel App
+   Admin Panel App (Extended)
    ========================================================= */
 .admin-body {
   padding: 22px;
@@ -1090,7 +1112,7 @@ html[data-theme="light"] .pc-badge.ext {
 
 .admin-textarea {
   resize: vertical;
-  min-height: 68px;
+  min-height: 66px;
   line-height: 1.45;
 }
 
@@ -1113,6 +1135,7 @@ html[data-theme="light"] .pc-badge.ext {
 
 .admin-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   background: var(--card-bg);
   padding: 4px;
@@ -1141,6 +1164,39 @@ html[data-theme="light"] .pc-badge.ext {
   font-size: 12.5px;
   font-weight: 600;
   color: #22C55E;
+}
+
+.admin-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-filter-pill {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-filter-pill.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
 }
 
 .admin-form-card {
@@ -1174,6 +1230,47 @@ html[data-theme="light"] .pc-badge.ext {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+.admin-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding-top: 4px;
+}
+
+.admin-checkbox-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.emoji-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.emoji-pick-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: var(--card-bg);
+  cursor: pointer;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emoji-pick-btn:hover {
+  background: var(--card-hover);
+  transform: scale(1.08);
 }
 
 .color-presets {
@@ -1366,12 +1463,12 @@ html[data-theme="light"] .pc-badge.ext {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
-    padding: 14px 10px 8px;
-    gap: 10px;
+    padding: 12px 8px 6px;
+    gap: 8px;
   }
 
   .desktop-icon {
-    width: 74px;
+    width: 70px;
   }
 
   .window {
@@ -1426,18 +1523,18 @@ html[data-theme="light"] .pc-badge.ext {
   }
 
   .dock {
-    gap: 6px;
-    padding: 7px 9px 5px;
-    max-width: calc(100vw - 14px);
+    gap: 5px;
+    padding: 7px 8px 5px;
+    max-width: calc(100vw - 12px);
   }
 
   .dock-icon {
-    width: 35px;
-    height: 35px;
+    width: 33px;
+    height: 33px;
   }
 
   .dock-icon svg {
-    width: 31px;
-    height: 31px;
+    width: 29px;
+    height: 29px;
   }
 }
