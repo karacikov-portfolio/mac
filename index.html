@@ -3,36 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>karacikov — Портфолио разработчика</title>
-  <meta name="description" content="Портфолио разработчика karacikov: веб-сайты, Telegram-боты, Mini Apps и браузерные расширения." />
+  <title>karacikov — Разработка сайтов, Telegram-ботов и расширений</title>
+  <meta name="description" content="Портфолио разработчика karacikov: веб-приложения, Telegram-боты, Mini Apps и браузерные расширения." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23007AFF'/%3E%3Cpath d='M20 16h7v14.5L40.5 16H49L34.5 31.2 50 48h-8.8L27 33v15h-7V16z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
-  <!-- Фоновая сетка и мягкое свечение -->
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+  <!-- Атмосферный фон -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-beam beam-1"></div>
+    <div class="ambient-beam beam-2"></div>
+    <div class="ambient-noise"></div>
+  </div>
 
-  <!-- Плавающая навигация -->
-  <header class="navbar-wrap">
-    <nav class="navbar" aria-label="Основная навигация">
-      <a href="#top" class="brand">
-        <span class="brand-logo" id="brand-badge-text">K</span>
-        <span class="brand-name" id="nav-nickname">karacikov</span>
+  <!-- Верхняя панель навигации -->
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="#top" class="logo-link">
+        <span class="logo-mark" id="brand-badge-text">K</span>
+        <span class="logo-text" id="nav-nickname">karacikov</span>
+        <span class="logo-tag">dev</span>
       </a>
 
-      <div class="nav-links">
-        <a href="#projects" class="nav-link">Проекты</a>
-        <a href="#about" class="nav-link">О себе</a>
-        <a href="#contacts" class="nav-link">Контакты</a>
-      </div>
+      <nav class="main-nav" aria-label="Навигация">
+        <a href="#projects">Проекты</a>
+        <a href="#stack">Направления</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
 
-      <div class="nav-actions">
-        <button class="icon-btn" id="theme-toggle" title="Переключить тему" aria-label="Переключить тему">
+      <div class="header-controls">
+        <button class="ctrl-icon-btn" id="theme-toggle" title="Сменить тему" aria-label="Сменить тему">
           <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -42,156 +45,196 @@
           </svg>
         </button>
 
-        <button class="admin-trigger-btn" id="open-admin-btn" title="Админ-панель">
+        <button class="ctrl-admin-btn" id="open-admin-btn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
           </svg>
           <span>Админ</span>
         </button>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main class="container" id="top">
-    <!-- HERO BENTO SECTION -->
-    <section class="hero-bento">
-      <div class="bento-card hero-main">
-        <div class="status-pill">
-          <span class="status-dot"></span>
-          <span id="hero-status-text">Разработка сайтов, Telegram-ботов и расширений</span>
-        </div>
+  <main id="top">
+    <!-- ПЕРВЫЙ ЭКРАН: EDITORIAL SPLIT + INTERACTIVE PREVIEW -->
+    <section class="hero-section">
+      <div class="shell hero-grid">
+        <div class="hero-left">
+          <div class="live-badge">
+            <span class="pulse-dot"></span>
+            <span id="hero-status-text">Open for projects • Web, Bots & Extensions</span>
+          </div>
 
-        <h1 class="hero-title" id="hero-title">
-          Создаю быстрые веб-сайты, Telegram-ботов и расширения для браузера
-        </h1>
+          <h1 class="hero-heading" id="hero-title">
+            Делаю веб-сайты, Telegram-ботов и расширения для браузера
+          </h1>
 
-        <p class="hero-desc" id="hero-desc">
-          Проектирую удобные веб-сервисы, Telegram Mini Apps и инструменты автоматизации на базе Manifest V3 с акцентом на чистый интерфейс и стабильную работу.
-        </p>
+          <p class="hero-lead" id="hero-desc">
+            Создаю быстрые веб-сервисы, Telegram Mini Apps и инструменты автоматизации на Manifest V3 — от идеи и логики до публикации.
+          </p>
 
-        <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary">Смотреть проекты</a>
-          <a href="https://t.me/karacikov" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="hero-tg-btn">
-            Написать в Telegram ↗
-          </a>
-          <a href="https://github.com/karacikov" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" id="hero-gh-btn">
-            GitHub ↗
-          </a>
-        </div>
-      </div>
+          <div class="hero-buttons">
+            <a href="#projects" class="btn-solid">
+              <span>Смотреть работы</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M7 17L17 7M7 7h10v10"></path>
+              </svg>
+            </a>
+            <a href="https://t.me/karacikov" target="_blank" rel="noopener noreferrer" class="btn-outline" id="hero-tg-btn">
+              <span>Telegram</span>
+            </a>
+            <a href="https://github.com/karacikov" target="_blank" rel="noopener noreferrer" class="btn-outline" id="hero-gh-btn">
+              <span>GitHub</span>
+            </a>
+          </div>
 
-      <div class="hero-side">
-        <div class="bento-card stats-card">
-          <div class="card-eyebrow">Портфолио в цифрах</div>
-          <div class="stats-grid" id="hero-stats">
-            <!-- Рендерится динамически по категориям -->
+          <div class="hero-metrics" id="hero-stats">
+            <!-- Заполняется динамически -->
           </div>
         </div>
 
-        <div class="bento-card spotlight-card" id="hero-spotlight">
-          <!-- Закреплённый / главный проект рендерится динамически -->
+        <!-- Интерактивный виджет справа -->
+        <div class="hero-right">
+          <div class="showcase-console spotlight-surface">
+            <div class="console-top">
+              <div class="console-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="console-tabs" id="hero-console-tabs">
+                <!-- Переключатели категорий -->
+              </div>
+            </div>
+
+            <div class="console-body" id="hero-console-body">
+              <!-- Превью выбранного направления и проектов -->
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- PROJECTS SECTION -->
-    <section class="section" id="projects">
-      <div class="section-header">
-        <div>
-          <div class="card-eyebrow">Избранные работы</div>
-          <h2 class="section-title">Сайты, боты и расширения</h2>
-        </div>
-
-        <div class="projects-controls">
-          <div class="filter-tabs" id="category-tabs" role="tablist">
-            <!-- Кнопки категорий рендерятся из state.categories -->
-          </div>
-
-          <div class="search-box">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" id="project-search" placeholder="Поиск по названию или стеку..." />
-          </div>
-        </div>
+    <!-- БЕГУЩАЯ СТРОКА ТЕХНОЛОГИЙ -->
+    <div class="ticker-strip" aria-hidden="true">
+      <div class="ticker-track">
+        <span>JavaScript ES6+</span><i>•</i>
+        <span>HTML5 &amp; CSS3</span><i>•</i>
+        <span>Chrome Manifest V3</span><i>•</i>
+        <span>Telegram Bot API</span><i>•</i>
+        <span>Telegram Mini Apps</span><i>•</i>
+        <span>GitHub Pages</span><i>•</i>
+        <span>REST API</span><i>•</i>
+        <span>Browser Automation</span><i>•</i>
+        <span>JavaScript ES6+</span><i>•</i>
+        <span>HTML5 &amp; CSS3</span><i>•</i>
+        <span>Chrome Manifest V3</span><i>•</i>
+        <span>Telegram Bot API</span><i>•</i>
+        <span>Telegram Mini Apps</span><i>•</i>
+        <span>GitHub Pages</span><i>•</i>
+        <span>REST API</span><i>•</i>
+        <span>Browser Automation</span><i>•</i>
       </div>
+    </div>
 
-      <div class="projects-grid" id="projects-grid">
-        <!-- Карточки проектов рендерятся через script.js -->
+    <!-- КАТАЛОГ ПРОЕКТОВ -->
+    <section class="projects-section" id="projects">
+      <div class="shell">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker">// PORTFOLIO</span>
+            <h2 class="sec-title">Реализованные проекты</h2>
+          </div>
+
+          <div class="sec-toolbar">
+            <div class="seg-control" id="category-tabs" role="tablist"></div>
+
+            <label class="search-field">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="text" id="project-search" placeholder="Найти проект..." />
+            </label>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="projects-grid">
+          <!-- Карточки проектов рендерятся через script.js -->
+        </div>
       </div>
     </section>
 
-    <!-- ABOUT & STACK BENTO -->
-    <section class="section" id="about">
-      <div class="about-bento">
-        <div class="bento-card about-card" id="about-card">
+    <!-- НАПРАВЛЕНИЯ И О РАЗРАБОТЧИКЕ -->
+    <section class="about-section" id="stack">
+      <div class="shell about-grid">
+        <div class="about-bio spotlight-surface" id="about-card">
           <!-- Заполняется из state.profile -->
         </div>
 
-        <div class="bento-card skills-card" id="skills-card">
+        <div class="about-stack spotlight-surface" id="skills-card">
           <!-- Заполняется из state.profile.skills -->
         </div>
       </div>
     </section>
 
-    <!-- CONTACTS SECTION -->
-    <section class="section" id="contacts">
-      <div class="bento-card contacts-banner">
-        <div class="contacts-copy">
-          <div class="card-eyebrow">Контакты</div>
-          <h2 class="section-title">Обсудить проект или идею</h2>
-          <p id="contacts-subtext">Напишите в Telegram или загляните в репозитории на GitHub — отвечаю быстро.</p>
-        </div>
+    <!-- КОНТАКТЫ -->
+    <section class="contact-section" id="contacts">
+      <div class="shell">
+        <div class="contact-panel spotlight-surface">
+          <div class="contact-text">
+            <span class="sec-kicker">// CONTACT</span>
+            <h2>Есть задача или идея для проекта?</h2>
+            <p>Напишите в Telegram или посмотрите исходники на GitHub.</p>
+          </div>
 
-        <div class="contacts-links" id="contacts-links">
-          <!-- Карточки контактов рендерятся из state.profile -->
+          <div class="contact-buttons" id="contacts-links">
+            <!-- Заполняется из state.profile -->
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-left">
-        <span class="brand-logo small" id="footer-badge">K</span>
-        <span id="footer-copy">© 2026 karacikov. Все права защищены.</span>
+  <!-- ПОДВАЛ -->
+  <footer class="site-footer">
+    <div class="shell footer-row">
+      <div class="footer-brand">
+        <span class="logo-mark sm" id="footer-badge">K</span>
+        <span id="footer-copy">© 2026 karacikov</span>
       </div>
-      <div class="footer-right">
+      <div class="footer-actions">
         <a href="#top">Наверх ↑</a>
-        <button class="footer-admin-link" id="footer-admin-btn">Управление сайтом</button>
+        <button class="text-btn" id="footer-admin-btn">Админ-панель</button>
       </div>
     </div>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНЫЙ ОБЗОР ПРОЕКТА -->
-  <div class="modal-backdrop" id="project-modal" aria-hidden="true">
-    <div class="modal-dialog project-modal-dialog" role="dialog" aria-modal="true">
-      <button class="modal-close-btn" id="close-project-modal" aria-label="Закрыть">✕</button>
+  <!-- МОДАЛКА: ОБЗОР ПРОЕКТА -->
+  <div class="modal-overlay" id="project-modal" aria-hidden="true">
+    <div class="modal-card detail-modal" role="dialog" aria-modal="true">
+      <button class="modal-x" id="close-project-modal" aria-label="Закрыть">✕</button>
       <div id="project-modal-content"></div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: РАСШИРЕННАЯ АДМИН-ПАНЕЛЬ (Пароль: 808) -->
-  <div class="modal-backdrop" id="admin-modal" aria-hidden="true">
-    <div class="modal-dialog admin-modal-dialog" role="dialog" aria-modal="true">
-      <div class="admin-modal-header">
-        <div class="admin-modal-title-wrap">
-          <span class="brand-logo small">K</span>
-          <h3>Админ-панель портфолио</h3>
+  <!-- МОДАЛКА: АДМИН-ПАНЕЛЬ (Пароль: 808) -->
+  <div class="modal-overlay" id="admin-modal" aria-hidden="true">
+    <div class="modal-card admin-modal" role="dialog" aria-modal="true">
+      <div class="admin-head">
+        <div class="admin-head-left">
+          <span class="logo-mark sm">K</span>
+          <h3>Управление портфолио</h3>
         </div>
-        <div class="admin-modal-header-right">
+        <div class="admin-head-right">
           <span id="admin-header-actions"></span>
-          <button class="modal-close-btn static" id="close-admin-modal" aria-label="Закрыть">✕</button>
+          <button class="modal-x static" id="close-admin-modal" aria-label="Закрыть">✕</button>
         </div>
       </div>
-      <div class="admin-modal-body" id="admin-body"></div>
+      <div class="admin-scroll" id="admin-body"></div>
     </div>
   </div>
 
-  <script src="projects.js?v=5"></script>
-  <script src="script.js?v=5"></script>
+  <script src="projects.js?v=6"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
