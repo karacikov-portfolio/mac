@@ -1,55 +1,43 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>karacikov — Разработка сайтов, Telegram-ботов и расширений</title>
-  <meta name="description" content="Портфолио разработчика karacikov: веб-приложения, Telegram-боты, Mini Apps и браузерные расширения." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23007AFF'/%3E%3Cpath d='M20 16h7v14.5L40.5 16H49L34.5 31.2 50 48h-8.8L27 33v15h-7V16z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <title>karacikov — Веб-разработка, Telegram-боты и расширения</title>
+  <meta name="description" content="Портфолио разработчика karacikov: сайты, Telegram-боты, Mini Apps и браузерные расширения." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A0A0C'/%3E%3Cpath d='M20 16h7v14.5L40.5 16H49L34.5 31.2 50 48h-8.8L27 33v15h-7V16z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
-  <!-- Атмосферный фон -->
-  <div class="ambient-canvas" aria-hidden="true">
-    <div class="ambient-beam beam-1"></div>
-    <div class="ambient-beam beam-2"></div>
-    <div class="ambient-noise"></div>
-  </div>
-
-  <!-- Верхняя панель навигации -->
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a href="#top" class="logo-link">
-        <span class="logo-mark" id="brand-badge-text">K</span>
-        <span class="logo-text" id="nav-nickname">karacikov</span>
-        <span class="logo-tag">dev</span>
+  <!-- Верхняя навигация -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-monogram" id="brand-badge-text">K</span>
+        <span class="brand-title" id="nav-nickname">karacikov</span>
       </a>
 
-      <nav class="main-nav" aria-label="Навигация">
-        <a href="#projects">Проекты</a>
-        <a href="#stack">Направления</a>
-        <a href="#contacts">Контакты</a>
+      <nav class="nav-menu" aria-label="Навигация">
+        <a href="#work">Работы</a>
+        <a href="#expertise">Компетенции</a>
+        <a href="#contact">Контакты</a>
       </nav>
 
-      <div class="header-controls">
-        <button class="ctrl-icon-btn" id="theme-toggle" title="Сменить тему" aria-label="Сменить тему">
-          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <div class="topbar-actions">
+        <button class="theme-switch" id="theme-toggle" title="Переключить светлую / тёмную тему" aria-label="Сменить тему">
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
         </button>
 
-        <button class="ctrl-admin-btn" id="open-admin-btn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
-          </svg>
+        <button class="admin-btn" id="open-admin-btn">
           <span>Админ</span>
         </button>
       </div>
@@ -57,184 +45,126 @@
   </header>
 
   <main id="top">
-    <!-- ПЕРВЫЙ ЭКРАН: EDITORIAL SPLIT + INTERACTIVE PREVIEW -->
-    <section class="hero-section">
-      <div class="shell hero-grid">
-        <div class="hero-left">
-          <div class="live-badge">
-            <span class="pulse-dot"></span>
-            <span id="hero-status-text">Open for projects • Web, Bots & Extensions</span>
-          </div>
+    <!-- HERO: ЧИСТЫЙ СТУДИЙНЫЙ ЗАГОЛОВОК + КРУПНАЯ КАРТОЧКА-ВИТРИНА -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-eyebrow">
+          <span class="availability-dot"></span>
+          <span id="hero-status-text">Доступен для проектов • Web, Telegram Bots &amp; Extensions</span>
+        </div>
 
-          <h1 class="hero-heading" id="hero-title">
-            Делаю веб-сайты, Telegram-ботов и расширения для браузера
-          </h1>
+        <h1 class="hero-display" id="hero-title">
+          Проектирую и разрабатываю сайты, Telegram-ботов и расширения
+        </h1>
 
-          <p class="hero-lead" id="hero-desc">
-            Создаю быстрые веб-сервисы, Telegram Mini Apps и инструменты автоматизации на Manifest V3 — от идеи и логики до публикации.
+        <div class="hero-bottom-row">
+          <p class="hero-subtitle" id="hero-desc">
+            Создаю быстрые веб-сервисы, Telegram Mini Apps и браузерные расширения на Manifest V3 — с продуманной архитектурой и чистым интерфейсом.
           </p>
 
-          <div class="hero-buttons">
-            <a href="#projects" class="btn-solid">
-              <span>Смотреть работы</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M7 17L17 7M7 7h10v10"></path>
-              </svg>
-            </a>
-            <a href="https://t.me/karacikov" target="_blank" rel="noopener noreferrer" class="btn-outline" id="hero-tg-btn">
-              <span>Telegram</span>
-            </a>
-            <a href="https://github.com/karacikov" target="_blank" rel="noopener noreferrer" class="btn-outline" id="hero-gh-btn">
-              <span>GitHub</span>
-            </a>
-          </div>
-
-          <div class="hero-metrics" id="hero-stats">
-            <!-- Заполняется динамически -->
+          <div class="hero-cta-group">
+            <a href="#work" class="btn btn-dark">Смотреть проекты ↓</a>
+            <a href="https://t.me/karacikov" target="_blank" rel="noopener noreferrer" class="btn btn-light" id="hero-tg-btn">Telegram ↗</a>
+            <a href="https://github.com/karacikov" target="_blank" rel="noopener noreferrer" class="btn btn-light" id="hero-gh-btn">GitHub ↗</a>
           </div>
         </div>
 
-        <!-- Интерактивный виджет справа -->
-        <div class="hero-right">
-          <div class="showcase-console spotlight-surface">
-            <div class="console-top">
-              <div class="console-dots">
-                <span></span><span></span><span></span>
-              </div>
-              <div class="console-tabs" id="hero-console-tabs">
-                <!-- Переключатели категорий -->
-              </div>
-            </div>
-
-            <div class="console-body" id="hero-console-body">
-              <!-- Превью выбранного направления и проектов -->
-            </div>
-          </div>
-        </div>
+        <!-- Полоса счётчиков по направлениям -->
+        <div class="kpi-strip" id="hero-stats"></div>
       </div>
     </section>
 
-    <!-- БЕГУЩАЯ СТРОКА ТЕХНОЛОГИЙ -->
-    <div class="ticker-strip" aria-hidden="true">
-      <div class="ticker-track">
-        <span>JavaScript ES6+</span><i>•</i>
-        <span>HTML5 &amp; CSS3</span><i>•</i>
-        <span>Chrome Manifest V3</span><i>•</i>
-        <span>Telegram Bot API</span><i>•</i>
-        <span>Telegram Mini Apps</span><i>•</i>
-        <span>GitHub Pages</span><i>•</i>
-        <span>REST API</span><i>•</i>
-        <span>Browser Automation</span><i>•</i>
-        <span>JavaScript ES6+</span><i>•</i>
-        <span>HTML5 &amp; CSS3</span><i>•</i>
-        <span>Chrome Manifest V3</span><i>•</i>
-        <span>Telegram Bot API</span><i>•</i>
-        <span>Telegram Mini Apps</span><i>•</i>
-        <span>GitHub Pages</span><i>•</i>
-        <span>REST API</span><i>•</i>
-        <span>Browser Automation</span><i>•</i>
-      </div>
-    </div>
-
-    <!-- КАТАЛОГ ПРОЕКТОВ -->
-    <section class="projects-section" id="projects">
-      <div class="shell">
-        <div class="sec-head">
+    <!-- ВИТРИНА ПРОЕКТОВ С ВИЗУАЛЬНЫМИ ПРЕВЬЮ-МОКАПАМИ -->
+    <section class="work-section" id="work">
+      <div class="wrap">
+        <div class="work-header">
           <div>
-            <span class="sec-kicker">// PORTFOLIO</span>
-            <h2 class="sec-title">Реализованные проекты</h2>
+            <span class="section-tag">Портфолио</span>
+            <h2 class="section-heading">Избранные работы</h2>
           </div>
 
-          <div class="sec-toolbar">
-            <div class="seg-control" id="category-tabs" role="tablist"></div>
+          <div class="work-controls">
+            <div class="filter-bar" id="category-tabs" role="tablist"></div>
 
-            <label class="search-field">
+            <div class="search-wrap">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
               </svg>
-              <input type="text" id="project-search" placeholder="Найти проект..." />
-            </label>
+              <input type="text" id="project-search" placeholder="Поиск проекта..." />
+            </div>
           </div>
         </div>
 
-        <div class="cards-grid" id="projects-grid">
-          <!-- Карточки проектов рендерятся через script.js -->
-        </div>
+        <div class="showcase-grid" id="projects-grid"></div>
       </div>
     </section>
 
-    <!-- НАПРАВЛЕНИЯ И О РАЗРАБОТЧИКЕ -->
-    <section class="about-section" id="stack">
-      <div class="shell about-grid">
-        <div class="about-bio spotlight-surface" id="about-card">
-          <!-- Заполняется из state.profile -->
-        </div>
-
-        <div class="about-stack spotlight-surface" id="skills-card">
-          <!-- Заполняется из state.profile.skills -->
+    <!-- О РАЗРАБОТЧИКЕ И НАПРАВЛЕНИЯ (КОНТРАСТНЫЙ БЛОК) -->
+    <section class="expertise-section" id="expertise">
+      <div class="wrap">
+        <div class="expertise-box">
+          <div class="expertise-about" id="about-card"></div>
+          <div class="expertise-list-col" id="skills-card"></div>
         </div>
       </div>
     </section>
 
     <!-- КОНТАКТЫ -->
-    <section class="contact-section" id="contacts">
-      <div class="shell">
-        <div class="contact-panel spotlight-surface">
-          <div class="contact-text">
-            <span class="sec-kicker">// CONTACT</span>
-            <h2>Есть задача или идея для проекта?</h2>
-            <p>Напишите в Telegram или посмотрите исходники на GitHub.</p>
+    <section class="contact-section" id="contact">
+      <div class="wrap">
+        <div class="contact-card">
+          <div>
+            <span class="section-tag">Связаться</span>
+            <h2 class="contact-title">Обсудим ваш проект</h2>
+            <p class="contact-sub">Напишите в Telegram для быстрого ответа или посмотрите открытый код на GitHub.</p>
           </div>
-
-          <div class="contact-buttons" id="contacts-links">
-            <!-- Заполняется из state.profile -->
-          </div>
+          <div class="contact-actions" id="contacts-links"></div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- ПОДВАЛ -->
-  <footer class="site-footer">
-    <div class="shell footer-row">
-      <div class="footer-brand">
-        <span class="logo-mark sm" id="footer-badge">K</span>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-left">
+        <span class="brand-monogram sm" id="footer-badge">K</span>
         <span id="footer-copy">© 2026 karacikov</span>
       </div>
-      <div class="footer-actions">
+      <div class="footer-right">
         <a href="#top">Наверх ↑</a>
-        <button class="text-btn" id="footer-admin-btn">Админ-панель</button>
+        <button class="link-muted" id="footer-admin-btn">Админ-панель</button>
       </div>
     </div>
   </footer>
 
-  <!-- МОДАЛКА: ОБЗОР ПРОЕКТА -->
-  <div class="modal-overlay" id="project-modal" aria-hidden="true">
-    <div class="modal-card detail-modal" role="dialog" aria-modal="true">
-      <button class="modal-x" id="close-project-modal" aria-label="Закрыть">✕</button>
+  <!-- МОДАЛКА: ДЕТАЛИ ПРОЕКТА -->
+  <div class="modal-backdrop" id="project-modal" aria-hidden="true">
+    <div class="modal-sheet detail-sheet" role="dialog" aria-modal="true">
+      <button class="sheet-close" id="close-project-modal" aria-label="Закрыть">✕</button>
       <div id="project-modal-content"></div>
     </div>
   </div>
 
   <!-- МОДАЛКА: АДМИН-ПАНЕЛЬ (Пароль: 808) -->
-  <div class="modal-overlay" id="admin-modal" aria-hidden="true">
-    <div class="modal-card admin-modal" role="dialog" aria-modal="true">
-      <div class="admin-head">
-        <div class="admin-head-left">
-          <span class="logo-mark sm">K</span>
-          <h3>Управление портфолио</h3>
+  <div class="modal-backdrop" id="admin-modal" aria-hidden="true">
+    <div class="modal-sheet admin-sheet" role="dialog" aria-modal="true">
+      <div class="admin-sheet-head">
+        <div class="admin-sheet-title">
+          <span class="brand-monogram sm">K</span>
+          <h3>Админ-панель портфолио</h3>
         </div>
-        <div class="admin-head-right">
+        <div class="admin-sheet-right">
           <span id="admin-header-actions"></span>
-          <button class="modal-x static" id="close-admin-modal" aria-label="Закрыть">✕</button>
+          <button class="sheet-close static" id="close-admin-modal" aria-label="Закрыть">✕</button>
         </div>
       </div>
-      <div class="admin-scroll" id="admin-body"></div>
+      <div class="admin-sheet-body" id="admin-body"></div>
     </div>
   </div>
 
-  <script src="projects.js?v=6"></script>
-  <script src="script.js?v=6"></script>
+  <script src="projects.js?v=7"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
