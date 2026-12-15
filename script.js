@@ -788,8 +788,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
                 </div>
                 <div class="admin-field full">
                   <label>Основные возможности (каждая с новой строки)</label>
-                  <textarea class="admin-textarea" name="features">${escapeHtml((item.features || []).join("
-"))}</textarea>
+                  <textarea class="admin-textarea" name="features">${escapeHtml((item.features || []).join("\n"))}</textarea>
                 </div>
                 <div class="admin-field full">
                   <label>Технологии / теги (через запятую)</label>
@@ -869,13 +868,11 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
             </div>
             <div class="admin-field full">
               <label>Текст «Обо мне» (каждый абзац с новой строки)</label>
-              <textarea class="admin-textarea" style="min-height:95px;" name="aboutParagraphs">${escapeHtml(state.profile.aboutParagraphs.join("
-"))}</textarea>
+              <textarea class="admin-textarea" style="min-height:95px;" name="aboutParagraphs">${escapeHtml(state.profile.aboutParagraphs.join("\n"))}</textarea>
             </div>
             <div class="admin-field full">
               <label>Навыки и направления (каждый пункт с новой строки)</label>
-              <textarea class="admin-textarea" style="min-height:95px;" name="skills">${escapeHtml(state.profile.skills.join("
-"))}</textarea>
+              <textarea class="admin-textarea" style="min-height:95px;" name="skills">${escapeHtml(state.profile.skills.join("\n"))}</textarea>
             </div>
           </div>
           <div style="margin-top:6px;">
@@ -954,8 +951,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         e.preventDefault();
         const fd = new FormData(projForm);
         const featuresList = String(fd.get("features") || "")
-          .split("
-")
+          .split("\n")
           .map(s => s.trim())
           .filter(Boolean);
         const tagsList = String(fd.get("tags") || "")
@@ -1047,10 +1043,8 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
           github: String(fd.get("github") || "").trim(),
           telegram: String(fd.get("telegram") || "").trim(),
           aboutTitle: String(fd.get("aboutTitle") || "").trim(),
-          aboutParagraphs: String(fd.get("aboutParagraphs") || "").split("
-").map(s => s.trim()).filter(Boolean),
-          skills: String(fd.get("skills") || "").split("
-").map(s => s.trim()).filter(Boolean)
+          aboutParagraphs: String(fd.get("aboutParagraphs") || "").split("\n").map(s => s.trim()).filter(Boolean),
+          skills: String(fd.get("skills") || "").split("\n").map(s => s.trim()).filter(Boolean)
         };
         savePortfolioData();
         showAdminToast("Профиль обновлён ✓");
