@@ -1,10 +1,10 @@
 // =========================================================
-// ДАННЫЕ ПОРТФОЛИО (Редактируйте вручную или через Админ-панель)
+// ДАННЫЕ ПОРТФОЛИО KARACIKOV (Редактируйте вручную или в Админ-панели)
 // =========================================================
 
 const DEFAULT_SETTINGS = {
   adminPassword: "808",
-  defaultTheme: "light",
+  defaultTheme: "dark",
   footerNote: "© 2026 karacikov"
 };
 
@@ -13,202 +13,257 @@ const DEFAULT_CATEGORIES = [
     id: "site",
     sidebarName: "Сайты",
     badgeName: "Сайт",
-    color: "#2563EB"
-  },
-  {
-    id: "bot",
-    sidebarName: "Telegram боты",
-    badgeName: "Telegram бот",
-    color: "#10B981"
+    color: "#3B82F6"
   },
   {
     id: "extension",
     sidebarName: "Расширения",
     badgeName: "Расширение",
     color: "#8B5CF6"
+  },
+  {
+    id: "bot",
+    sidebarName: "Telegram боты",
+    badgeName: "Telegram бот",
+    color: "#10B981"
   }
 ];
 
 const DEFAULT_PROFILE = {
-  siteTitle: "karacikov — Веб-разработка, Telegram-боты и расширения",
+  siteTitle: "karacikov — Портфолио: сайты, Telegram-боты и расширения",
   badgeText: "K",
   nickname: "karacikov",
-  statusPill: "Доступен для проектов • Web, Telegram Bots & Extensions",
-  heroHeadline: "Проектирую и разрабатываю сайты, Telegram-ботов и расширения",
-  heroDescription: "Создаю быстрые веб-сервисы, Telegram Mini Apps и браузерные расширения на Manifest V3 — с продуманной архитектурой и чистым интерфейсом.",
-  github: "https://github.com/karacikov",
-  telegram: "https://t.me/karacikov",
-  extraContactLabel: "",
-  extraContactUrl: "",
-  aboutTitle: "О разработчике",
+  statusPill: "Веб-разработка • Telegram-боты • Расширения Chrome",
+  heroHeadlineStart: "Создаю удобные ",
+  heroHeadlineGradient: "веб-сервисы, Telegram-ботов",
+  heroHeadlineEnd: " и расширения для браузера",
+  heroDescription: "Разрабатываю сайты с админ-панелями, веб-мессенджеры, справочники, Telegram Mini Apps и расширения Manifest V3 для автоматизации ежедневных задач.",
+  github: "https://github.com/timabelorusskih533-stack",
+  telegram: "https://t.me/botkaracikovbot",
+  extraContactLabel: "Telegram Mini App Бот",
+  extraContactUrl: "https://t.me/karacikovgiftbot",
+  aboutTitle: "О разработчике и проектах",
   aboutParagraphs: [
-    "Привет! Я karacikov — создаю веб-приложения, Telegram-ботов, Mini Apps и браузерные расширения для Chrome и Chromium.",
-    "Фокусируюсь на скорости работы, понятной логике и инструментах, которые реально упрощают повседневные задачи."
+    "Привет! Я karacikov — создаю практичные веб-приложения, Telegram-ботов, Mini Apps и браузерные расширения для Chrome и Chromium.",
+    "Каждый проект решает конкретную задачу: от удобного расписания вуза и справочника НПА до таблиц отчётности с админ-панелью и расширений для автоматизации."
   ],
   skills: [
-    "Веб-сайты и SPA на HTML5, CSS3 и Modern JavaScript (ES6+)",
-    "Telegram-боты и интерактивные Telegram Mini Apps",
-    "Браузерные расширения на стандарте Chrome Manifest V3",
-    "Автоматизация, парсинг RSS-лент и деплой на GitHub Pages"
+    "Веб-сайты, порталы и админ-панели (HTML5, CSS3, JavaScript)",
+    "Браузерные расширения для Chrome / Chromium (Manifest V3)",
+    "Telegram-боты с напоминаниями и новостными сводками",
+    "Интерактивные Telegram Mini Apps и публикация на GitHub Pages"
   ]
 };
 
-// mockupType: "browser" | "telegram" | "extension"
 const DEFAULT_PROJECTS = [
   {
-    id: "karacikov-team",
+    id: "uni-schedule",
     type: "site",
-    mockupType: "browser",
     featured: true,
-    title: "Karacikov Team Portal",
-    subtitle: "Web App",
-    status: "Web App",
-    shortDesc: "Веб-портал с иерархическим реестром, мобильной админ-панелью, доской почёта, архивом и генератором приказов.",
-    fullDesc: "Полнофункциональный веб-портал для управления структурой сообщества. Включает мобильную админ-панель, автоматический подсчёт состава, систему наград и генератор документов.",
-    previewImage: "",
+    title: "Удобное расписание вуза",
+    subtitle: "GitHub Pages",
+    status: "Веб-приложение",
+    previewImage: "images/proj-schedule.png",
+    shortDesc: "Быстрый и наглядный сайт с расписанием занятий вуза, адаптированный под телефон и компьютер.",
+    fullDesc: "Веб-сервис для мгновенного просмотра актуального расписания занятий с удобной навигацией и быстрой загрузкой без лишних элементов.",
     features: [
-      "Адаптивная панель администратора",
-      "Автоматический расчёт численности подразделений",
-      "Доска почёта, система медалей и архив",
-      "Встроенный генератор шаблонных приказов"
+      "Удобный просмотр расписания с телефона и ПК",
+      "Быстрая загрузка и понятная структура занятий",
+      "Актуализация данных в связке с браузерным расширением"
     ],
     tags: ["HTML", "CSS", "JavaScript", "GitHub Pages"],
     primaryBtnText: "Открыть сайт ↗",
-    liveUrl: "https://github.com/karacikov",
+    liveUrl: "https://karacikov-raspisanie.github.io/",
     secondaryBtnText: "GitHub ↗",
-    repoUrl: "https://github.com/karacikov"
+    repoUrl: "https://github.com/timabelorusskih533-stack"
   },
   {
-    id: "forum-helper-ext",
-    type: "extension",
-    mockupType: "extension",
+    id: "team-board",
+    type: "site",
+    featured: false,
+    title: "Информационная доска о команде",
+    subtitle: "Karacikov Team",
+    status: "Веб-портал",
+    previewImage: "images/proj-team.png",
+    shortDesc: "Информационный портал команды с реестром состава, структурой подразделений и актуальными сведениями.",
+    fullDesc: "Веб-портал для информационной доски команды: наглядная структура, карточки участников, актуальные объявления и быстрая навигация.",
+    features: [
+      "Структурированная информационная доска команды",
+      "Удобное отображение состава и разделов",
+      "Адаптивная вёрстка под любые экраны"
+    ],
+    tags: ["HTML", "CSS", "JavaScript", "GitHub Pages"],
+    primaryBtnText: "Открыть сайт ↗",
+    liveUrl: "https://karacikov-npa.github.io/team/",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
+    id: "web-messenger",
+    type: "site",
     featured: true,
-    title: "Forum Helper (Manifest V3)",
-    subtitle: "Chrome / Chromium",
+    title: "Мой веб-мессенджер",
+    subtitle: "Web Messenger",
+    status: "Веб-приложение",
+    previewImage: "images/proj-messenger.png",
+    shortDesc: "Собственный веб-мессенджер с современным интерфейсом диалогов, чатами и быстрым обменом сообщениями.",
+    fullDesc: "Веб-приложение мессенджера с продуманным интерфейсом списка диалогов, окном переписки и адаптацией под десктоп и мобильные устройства.",
+    features: [
+      "Современный интерфейс списка чатов и сообщений",
+      "Быстрая отправка и отображение переписки",
+      "Адаптивный дизайн для компьютера и смартфона"
+    ],
+    tags: ["JavaScript", "HTML5", "CSS3", "Web App"],
+    primaryBtnText: "Открыть мессенджер ↗",
+    liveUrl: "https://timabelorusskih533-stack.github.io/karacikov/",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
+    id: "referaty-table",
+    type: "site",
+    featured: false,
+    title: "Таблица отчётов по рефератам",
+    subtitle: "С админ-панелью",
+    status: "Web App + Admin",
+    previewImage: "images/proj-referaty.png",
+    shortDesc: "Интерактивная веб-таблица для учёта и отчётности по рефератам со встроенной панелью администратора.",
+    fullDesc: "Веб-система учёта рефератов: наглядная таблица статусов, фильтрация и удобная админ-панель для редактирования и контроля выполнения.",
+    features: [
+      "Наглядная таблица статусов сдачи рефератов",
+      "Встроенная админ-панель для управления записями",
+      "Быстрый поиск и фильтрация по списку"
+    ],
+    tags: ["HTML", "CSS", "JavaScript", "Admin Panel"],
+    primaryBtnText: "Открыть таблицу ↗",
+    liveUrl: "https://timabelorusskih533-stack.github.io/referaty/",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
+    id: "npa-codex",
+    type: "site",
+    featured: false,
+    title: "Удобный сборник НПА для курсантов",
+    subtitle: "Справочник НПА",
+    status: "Веб-справочник",
+    previewImage: "images/proj-npa.png",
+    shortDesc: "Структурированный онлайн-справочник нормативно-правовых актов для курсантов с быстрым поиском.",
+    fullDesc: "Специализированный веб-сборник нормативно-правовых актов для курсантов: удобное оглавление, быстрый переход к нужным статьям и комфортное чтение с телефона.",
+    features: [
+      "Удобная структура разделов и нормативных актов",
+      "Мгновенный поиск нужных материалов",
+      "Оптимизация для быстрого доступа со смартфона"
+    ],
+    tags: ["HTML", "CSS", "JavaScript", "Справочник"],
+    primaryBtnText: "Открыть сборник ↗",
+    liveUrl: "https://karacikov-npa.github.io/",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
+    id: "macos-portfolio",
+    type: "site",
+    featured: false,
+    title: "Сайт-портфолио в стиле macOS",
+    subtitle: "macOS Concept",
+    status: "Web Concept",
+    previewImage: "images/proj-macos.png",
+    shortDesc: "Интерактивный сайт-портфолио, выполненный в стилистике рабочего стола macOS с окнами и панелью Dock.",
+    fullDesc: "Экспериментальная версия сайта-портфолио с имитацией оконного интерфейса macOS, строкой меню, панелью Dock и встроенными мини-приложениями.",
+    features: [
+      "Оконный интерфейс с перетаскиванием и панелью Dock",
+      "Переключение светлой и тёмной темы оформления",
+      "Размещено на GitHub Pages"
+    ],
+    tags: ["HTML", "CSS", "JavaScript", "UI Concept"],
+    primaryBtnText: "Открыть сайт ↗",
+    liveUrl: "https://karacikov-portfolio.github.io/mac/",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
+    id: "ext-schedule-sync",
+    type: "extension",
+    featured: false,
+    title: "Актуализация сайта с расписанием",
+    subtitle: "Chrome Extension",
     status: "Manifest V3",
-    shortDesc: "Расширение для Chromium: быстрые шаблоны ответов, форматирование текста и подсветка непроверенных тем.",
-    fullDesc: "Браузерное расширение на базе Manifest V3 для ускорения модерации и работы на форуме: готовые шаблоны ответов в один клик, скрытие обработанных тем и визуальная кастомизация профиля.",
-    previewImage: "",
+    previewImage: "images/proj-ext-schedule.png",
+    shortDesc: "Браузерное расширение для автоматического обновления и актуализации информации на сайте с расписанием.",
+    fullDesc: "Расширение для браузера Chrome / Chromium (ID: bhlecblelmejghapibjpnkjealjgeena), которое упрощает и ускоряет актуализацию данных на сайте с расписанием вуза.",
     features: [
-      "Быстрые шаблоны ответов и rich-text оформление",
-      "Подсветка непроверенных заявок и скрытие закрытых тем",
-      "Открытие вложенных ссылок в один клик",
-      "Построено на современном стандарте Manifest V3"
+      "Быстрая актуализация данных расписания прямо из браузера",
+      "Автоматизация рутинных действий при обновлении",
+      "ID расширения: bhlecblelmejghapibjpnkjealjgeena"
     ],
-    tags: ["Manifest V3", "JavaScript", "Chrome API", "CSS"],
-    primaryBtnText: "Открыть расширение ↗",
-    liveUrl: "https://github.com/karacikov",
+    tags: ["Chrome Extension", "Manifest V3", "JavaScript"],
+    primaryBtnText: "Скопировать ссылку ↗",
+    liveUrl: "chrome://extensions/?id=bhlecblelmejghapibjpnkjealjgeena",
     secondaryBtnText: "GitHub ↗",
-    repoUrl: "https://github.com/karacikov"
+    repoUrl: "https://github.com/timabelorusskih533-stack"
   },
   {
-    id: "raspisanie-site",
-    type: "site",
-    mockupType: "browser",
+    id: "ext-forum-helper",
+    type: "extension",
     featured: false,
-    title: "Расписание онлайн",
-    subtitle: "GitHub Pages",
-    status: "GitHub Pages",
-    shortDesc: "Быстрый веб-сайт с расписанием занятий и событий, размещённый на GitHub Pages.",
-    fullDesc: "Лёгкое веб-приложение для моментального просмотра актуального расписания с телефона и компьютера без лишних загрузок.",
-    previewImage: "",
+    title: "Расширение для удобства на форуме",
+    subtitle: "Chrome Extension",
+    status: "Manifest V3",
+    previewImage: "images/proj-ext-forum.png",
+    shortDesc: "Расширение для браузера: быстрые шаблоны ответов, подсветка тем и ускорение работы на форуме.",
+    fullDesc: "Браузерное расширение (ID: mfaddhdjdbeeegcaebfhploeeodfjmga) для комфортной работы на форуме: быстрые кнопки ответов, удобная навигация по темам и экономия времени.",
     features: [
-      "Мгновенная загрузка и адаптация под iPhone / ПК",
-      "Удобная навигация по дням недели",
-      "Хостинг на GitHub Pages"
+      "Быстрые шаблоны ответов и форматирование в один клик",
+      "Удобная навигация и выделение важных разделов форума",
+      "ID расширения: mfaddhdjdbeeegcaebfhploeeodfjmga"
     ],
-    tags: ["HTML", "CSS", "JS", "GitHub Pages"],
-    primaryBtnText: "Открыть сайт ↗",
-    liveUrl: "https://karacikov-raspisanie.github.io",
+    tags: ["Chrome Extension", "Manifest V3", "JavaScript", "CSS"],
+    primaryBtnText: "Скопировать ссылку ↗",
+    liveUrl: "chrome://extensions/?id=mfaddhdjdbeeegcaebfhploeeodfjmga",
     secondaryBtnText: "GitHub ↗",
-    repoUrl: "https://github.com/karacikov"
+    repoUrl: "https://github.com/timabelorusskih533-stack"
   },
   {
-    id: "tg-planner-bot",
+    id: "bot-reminders-news",
     type: "bot",
-    mockupType: "telegram",
-    featured: false,
-    title: "Telegram Бот — Планировщик",
-    subtitle: "Telegram Bot",
+    featured: true,
+    title: "Бот с напоминаниями и новостями",
+    subtitle: "@botkaracikovbot",
     status: "Telegram Bot",
-    shortDesc: "Telegram-бот для ведения списка задач на день, напоминаний и быстрого контроля планов прямо в мессенджере.",
-    fullDesc: "Персональный бот-планировщик в Telegram: позволяет создавать задачи на день, отмечать выполненные пункты и получать уведомления по расписанию.",
-    previewImage: "",
+    previewImage: "images/proj-bot-news.png",
+    shortDesc: "Удобный Telegram-бот для создания персональных напоминаний и получения актуальных новостных подборок.",
+    fullDesc: "Многофункциональный Telegram-бот @botkaracikovbot: помогает не забывать о важных задачах с помощью гибких напоминаний и присылает свежие новости прямо в чат.",
     features: [
-      "Создание и отметка задач через удобное меню бота",
-      "Автоматические напоминания по времени",
-      "Быстрая работа без установки сторонних приложений"
+      "Удобное создание и управление напоминаниями в Telegram",
+      "Автоматическая рассылка актуальных новостей",
+      "Быстрый отклик и простое меню управления"
     ],
-    tags: ["Telegram Bot API", "Python / JS", "Automation"],
+    tags: ["Telegram Bot", "Напоминания", "Новости", "Automation"],
     primaryBtnText: "Открыть бота ↗",
-    liveUrl: "https://t.me/karacikov",
-    secondaryBtnText: "Репозиторий ↗",
-    repoUrl: "https://github.com/karacikov"
-  },
-  {
-    id: "tg-news-bot",
-    type: "bot",
-    mockupType: "telegram",
-    featured: false,
-    title: "Telegram Бот — Дайджест новостей",
-    subtitle: "Telegram Bot",
-    status: "Telegram Bot",
-    shortDesc: "Бот для автоматического сбора RSS-лент и отправки утренних и вечерних новостных сводок в Telegram.",
-    fullDesc: "Автоматизированный новостной бот, который парсит выбранные RSS-источники, фильтрует дубликаты и формирует компактные утренние и вечерние дайджесты.",
-    previewImage: "",
-    features: [
-      "Автоматический сбор новостей из RSS-источников",
-      "Отправка сводок по расписанию (утро / вечер)",
-      "Фильтрация повторяющихся публикаций"
-    ],
-    tags: ["Telegram Bot API", "RSS", "Scheduler"],
-    primaryBtnText: "Открыть бота ↗",
-    liveUrl: "https://t.me/karacikov",
-    secondaryBtnText: "Репозиторий ↗",
-    repoUrl: "https://github.com/karacikov"
-  },
-  {
-    id: "tg-mini-apps",
-    type: "bot",
-    mockupType: "telegram",
-    featured: false,
-    title: "Telegram Mini Apps",
-    subtitle: "Telegram WebApp",
-    status: "Telegram WebApp",
-    shortDesc: "Интерактивные мини-приложения внутри Telegram с игровой механикой и поддержкой тем мессенджера.",
-    fullDesc: "Набор интерактивных мини-приложений (WebApps), запускаемых прямо внутри Telegram с адаптацией под цветовую тему клиента.",
-    previewImage: "",
-    features: [
-      "Интеграция с Telegram WebApp SDK",
-      "Интерактивные игровые механики и симуляторы",
-      "Мгновенный запуск внутри чата Telegram"
-    ],
-    tags: ["Telegram WebApp", "JavaScript", "HTML5", "CSS3"],
-    primaryBtnText: "Открыть в Telegram ↗",
-    liveUrl: "https://t.me/karacikov",
-    secondaryBtnText: "Репозиторий ↗",
-    repoUrl: "https://github.com/karacikov"
-  },
-  {
-    id: "rsl-dictionary",
-    type: "site",
-    mockupType: "browser",
-    featured: false,
-    title: "Интерактивный справочник РЖЯ",
-    subtitle: "Web Reference",
-    status: "Web Reference",
-    shortDesc: "Интерактивный веб-словарь русского жестового языка с быстрым поиском и привязкой слов к жестам.",
-    fullDesc: "Веб-справочник для изучения и быстрого поиска жестов русского жестового языка с удобной категоризацией и мгновенным переходом к демонстрации.",
-    previewImage: "",
-    features: [
-      "Быстрый поиск слов и фраз",
-      "Интерактивный разбор текстов по жестам",
-      "Минималистичный интерфейс"
-    ],
-    tags: ["HTML", "CSS", "JavaScript"],
-    primaryBtnText: "Открыть сайт ↗",
-    liveUrl: "https://github.com/karacikov",
+    liveUrl: "https://t.me/botkaracikovbot",
     secondaryBtnText: "GitHub ↗",
-    repoUrl: "https://github.com/karacikov"
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
+    id: "bot-mini-apps",
+    type: "bot",
+    featured: false,
+    title: "Бот для мини ТГ приложений (Mini App)",
+    subtitle: "@karacikovgiftbot",
+    status: "Telegram Mini App",
+    previewImage: "images/proj-bot-miniapp.png",
+    shortDesc: "Telegram-бот для запуска интерактивных мини-приложений (Mini Apps) прямо внутри мессенджера.",
+    fullDesc: "Бот @karacikovgiftbot, объединяющий интерактивные Telegram Mini Apps с современным интерфейсом, запускаемые в один клик внутри Telegram.",
+    features: [
+      "Мгновенный запуск Telegram Mini Apps внутри чата",
+      "Интерактивный интерфейс с поддержкой тем Telegram",
+      "Удобная точка входа в мини-приложения"
+    ],
+    tags: ["Telegram Mini App", "WebApp SDK", "JavaScript"],
+    primaryBtnText: "Запустить Mini App ↗",
+    liveUrl: "https://t.me/karacikovgiftbot",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
   }
 ];
