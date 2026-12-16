@@ -1374,3 +1374,15 @@ html[data-theme="light"] .db-status-pill.warn {
   border-radius: 50%;
   background: currentColor;
 }
+
+
+/* =========================================================
+   iOS Standalone Web App (Safe Area for Dynamic Island/Notch)
+   ========================================================= */
+.header-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.footer {
+  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+}
