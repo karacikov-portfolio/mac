@@ -1,9 +1,53 @@
 // =========================================================
-// Aurora Sapphire Portfolio Logic & Extended Admin Panel
+// Aurora Sapphire Portfolio Logic + Supabase Shared DB Sync
 // =========================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  const STORAGE_KEY = "karacikov_portfolio_v8";
+  const STORAGE_KEY = "karacikov_portfolio_cache_v9";
+  const ADMIN_SESSION_KEY = "karacikov_admin_code_v9";
+
+  const SETUP_SQL_TEXT = `-- Выполните этот скрипт один раз в Supabase SQL Editor:
+create table if not exists public.portfolio_config (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.portfolio_config enable row level security;
+
+drop policy if exists "Public read portfolio_config" on public.portfolio_config;
+create policy "Public read portfolio_config"
+  on public.portfolio_config for select using (true);
+
+grant select on public.portfolio_config to anon, authenticated;
+
+create or replace function public.verify_portfolio_admin(p_code text)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_expected text;
+begin
+  select coalesce(data->'settings'->>'adminPassword', '808')
+    into v_expected from public.portfolio_config where id = 'main';
+  if v_expected is null or v_expected = '' then v_expected := '808'; end if;
+  return coalesce(p_code, '') = v_expected;
+end;
+$$;
+
+create or replace function public.save_portfolio_config(p_code text, p_data jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public.verify_portfolio_admin(p_code) then
+    raise exception 'Invalid admin password' using errcode = '28000';
+  end if;
+  insert into public.portfolio_config (id, data, updated_at)
+  values ('main', p_data, now())
+  on conflict (id) do update set data = excluded.data, updated_at = now();
+  return jsonb_build_object('ok', true, 'updated_at', now());
+end;
+$$;
+
+grant execute on function public.verify_portfolio_admin(text) to anon, authenticated;
+grant execute on function public.save_portfolio_config(text, jsonb) to anon, authenticated;`;
 
   const COVER_PRESETS = [
     { label: "Расписание вуза (Синий)", value: "images/proj-schedule.png" },
@@ -22,38 +66,189 @@ document.addEventListener("DOMContentLoaded", () => {
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function loadPortfolioData() {
+  function mergeWithDefaults(raw) {
+    return {
+      settings: Object.assign(clone(DEFAULT_SETTINGS), (raw && raw.settings) || {}),
+      categories: Array.isArray(raw && raw.categories) && raw.categories.length
+        ? raw.categories
+        : clone(DEFAULT_CATEGORIES),
+      profile: Object.assign(clone(DEFAULT_PROFILE), (raw && raw.profile) || {}),
+      projects: Array.isArray(raw && raw.projects) ? raw.projects : clone(DEFAULT_PROJECTS)
+    };
+  }
+
+  function loadCachedData() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.profile && Array.isArray(parsed.projects)) {
-          return {
-            settings: Object.assign(clone(DEFAULT_SETTINGS), parsed.settings || {}),
-            categories: Array.isArray(parsed.categories) && parsed.categories.length
-              ? parsed.categories
-              : clone(DEFAULT_CATEGORIES),
-            profile: Object.assign(clone(DEFAULT_PROFILE), parsed.profile),
-            projects: parsed.projects
-          };
+          return mergeWithDefaults(parsed);
         }
       }
     } catch (err) {
-      console.warn("Ошибка чтения сохранённых данных:", err);
+      console.warn("Ошибка чтения кэша:", err);
     }
-    return {
-      settings: clone(DEFAULT_SETTINGS),
-      categories: clone(DEFAULT_CATEGORIES),
-      profile: clone(DEFAULT_PROFILE),
-      projects: clone(DEFAULT_PROJECTS)
+    return mergeWithDefaults(null);
+  }
+
+  let state = loadCachedData();
+
+  // Состояние подключения к Supabase
+  let dbState = {
+    status: "syncing", // "syncing" | "connected" | "empty" | "setup_required" | "error"
+    message: "Подключение к БД...",
+    updatedAt: null
+  };
+
+  function getSbConfig() {
+    return (typeof SUPABASE_CONFIG !== "undefined" && SUPABASE_CONFIG) || {
+      url: "https://cpdkkzkizftmuceydyqp.supabase.co",
+      anonKey: "sb_publishable_De1nR8_tXRlkV-7BQB17IA_JZ30nQAt",
+      table: "portfolio_config",
+      rowId: "main"
     };
   }
 
-  let state = loadPortfolioData();
+  function sbHeaders() {
+    const cfg = getSbConfig();
+    return {
+      "Content-Type": "application/json",
+      "apikey": cfg.anonKey,
+      "Authorization": `Bearer ${cfg.anonKey}`
+    };
+  }
 
-  function savePortfolioData() {
+  // Загрузка актуальных данных из Supabase для всех пользователей
+  async function fetchFromSupabase(silent = true) {
+    const cfg = getSbConfig();
+    if (!cfg.url || !cfg.anonKey) return false;
+
+    try {
+      const endpoint = `${cfg.url.replace(/\/$/, "")}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=data,updated_at`;
+      const res = await fetch(endpoint, {
+        method: "GET",
+        headers: sbHeaders(),
+        cache: "no-store"
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        if (res.status === 404 || errText.includes("does not exist") || errText.includes("PGRST205")) {
+          dbState = {
+            status: "setup_required",
+            message: "Таблица в Supabase ещё не создана (выполните SQL)",
+            updatedAt: null
+          };
+        } else {
+          dbState = {
+            status: "error",
+            message: `Ошибка чтения БД (${res.status})`,
+            updatedAt: null
+          };
+        }
+        if (adminModal.classList.contains("open")) renderAdminPanel();
+        return false;
+      }
+
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].data && Object.keys(rows[0].data).length > 0) {
+        state = mergeWithDefaults(rows[0].data);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        dbState = {
+          status: "connected",
+          message: "БД подключена (Supabase)",
+          updatedAt: rows[0].updated_at || new Date().toISOString()
+        };
+        renderAll();
+        if (adminModal.classList.contains("open")) renderAdminPanel();
+        if (!silent) showGlobalToast("Данные обновлены из базы данных ✓");
+        return true;
+      } else {
+        dbState = {
+          status: "empty",
+          message: "БД подключена, но пуста (нажмите «Загрузить в БД»)",
+          updatedAt: null
+        };
+        if (adminModal.classList.contains("open")) renderAdminPanel();
+        return false;
+      }
+    } catch (err) {
+      dbState = {
+        status: "error",
+        message: "Нет соединения с Supabase",
+        updatedAt: null
+      };
+      if (adminModal.classList.contains("open")) renderAdminPanel();
+      return false;
+    }
+  }
+
+  // Сохранение изменений в Supabase через RPC save_portfolio_config
+  async function pushToSupabase(codeOverride = null) {
+    const cfg = getSbConfig();
+    const adminCode = codeOverride || sessionStorage.getItem(ADMIN_SESSION_KEY) || String(state.settings.adminPassword || "808");
+
+    dbState = {
+      ...dbState,
+      status: "syncing",
+      message: "Сохранение в Supabase..."
+    };
+    if (adminModal.classList.contains("open")) renderAdminPanel();
+
+    try {
+      const endpoint = `${cfg.url.replace(/\/$/, "")}/rest/v1/rpc/save_portfolio_config`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify({
+          p_code: adminCode,
+          p_data: state
+        })
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        if (errBody.includes("Invalid admin password")) {
+          dbState = { status: "error", message: "Неверный пароль для записи в БД", updatedAt: dbState.updatedAt };
+          showGlobalToast("Ошибка: неверный пароль администратора БД");
+        } else if (res.status === 404 || errBody.includes("save_portfolio_config") || errBody.includes("PGRST202")) {
+          dbState = {
+            status: "setup_required",
+            message: "Выполните SQL-скрипт в Supabase (вкладка «База данных»)",
+            updatedAt: dbState.updatedAt
+          };
+          showGlobalToast("Выполните SQL-скрипт в Supabase для активации записи");
+        } else {
+          dbState = { status: "error", message: `Ошибка сохранения (${res.status})`, updatedAt: dbState.updatedAt };
+          showGlobalToast(`Ошибка сохранения в БД (${res.status})`);
+        }
+        if (adminModal.classList.contains("open")) renderAdminPanel();
+        return false;
+      }
+
+      const result = await res.json();
+      dbState = {
+        status: "connected",
+        message: "Синхронизировано с Supabase",
+        updatedAt: (result && result.updated_at) || new Date().toISOString()
+      };
+      if (adminModal.classList.contains("open")) renderAdminPanel();
+      return true;
+    } catch (err) {
+      dbState = { status: "error", message: "Ошибка сети при записи в БД", updatedAt: dbState.updatedAt };
+      if (adminModal.classList.contains("open")) renderAdminPanel();
+      return false;
+    }
+  }
+
+  async function savePortfolioData(toastLabel = "Сохранено в БД ✓") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     renderAll();
+    const ok = await pushToSupabase();
+    if (ok && toastLabel) {
+      showAdminToast(toastLabel);
+    }
   }
 
   function escapeHtml(str) {
@@ -79,7 +274,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return [...list].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   }
 
-  // Toast helper
   let toastTimer = null;
   function showGlobalToast(text) {
     const el = document.getElementById("global-toast");
@@ -112,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------------------------------------------------------
   function setTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("karacikov_theme_v8", theme);
+    localStorage.setItem("karacikov_theme_v9", theme);
     const sun = document.getElementById("icon-sun");
     const moon = document.getElementById("icon-moon");
     if (theme === "dark") {
@@ -124,7 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  setTheme(localStorage.getItem("karacikov_theme_v8") || state.settings.defaultTheme || "dark");
+  setTheme(localStorage.getItem("karacikov_theme_v9") || state.settings.defaultTheme || "dark");
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
@@ -392,13 +586,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ---------------------------------------------------------
-  // 5. Extended Admin Panel (Password: 808)
+  // 5. Extended Admin Panel + Supabase Sync (Password: 808)
   // ---------------------------------------------------------
   const adminModal = document.getElementById("admin-modal");
   const adminBody = document.getElementById("admin-body");
   const adminHeaderActions = document.getElementById("admin-header-actions");
 
-  let isAdminUnlocked = sessionStorage.getItem("karacikov_admin_v8") === "1";
+  let savedSessionCode = sessionStorage.getItem(ADMIN_SESSION_KEY) || "";
+  let isAdminUnlocked = Boolean(savedSessionCode);
   let adminTab = "projects";
   let adminProjectFilter = "all";
   let editingProjectId = null;
@@ -444,8 +639,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function generateProjectsJsContent() {
     return `// =========================================================
-// ДАННЫЕ ПОРТФОЛИО KARACIKOV (Сгенерировано в Админ-панели)
+// ДАННЫЕ ПОРТФОЛИО KARACIKOV (Резервная копия из Админ-панели)
 // =========================================================
+
+const SUPABASE_CONFIG = ${JSON.stringify(getSbConfig(), null, 2)};
 
 const DEFAULT_SETTINGS = ${JSON.stringify(state.settings, null, 2)};
 
@@ -457,16 +654,45 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
 `;
   }
 
+  async function verifyPasswordWithDb(pass) {
+    const cfg = getSbConfig();
+    try {
+      const endpoint = `${cfg.url.replace(/\/$/, "")}/rest/v1/rpc/verify_portfolio_admin`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify({ p_code: pass })
+      });
+      if (res.ok) {
+        const valid = await res.json();
+        return valid === true;
+      }
+    } catch {
+      // Fallback к локальной проверке, если SQL-функция ещё не создана
+    }
+    return pass === String(state.settings.adminPassword || "808");
+  }
+
+  function renderDbPillHtml() {
+    const cls = dbState.status === "connected" ? "ok" : (dbState.status === "setup_required" || dbState.status === "empty" || dbState.status === "error") ? "warn" : "";
+    return `
+      <span class="db-status-pill ${cls}" title="${escapeHtml(dbState.message)}">
+        <span class="db-status-dot"></span>
+        <span>${escapeHtml(dbState.message)}</span>
+      </span>
+    `;
+  }
+
   function renderAdminPanel() {
     if (!isAdminUnlocked) {
       adminHeaderActions.innerHTML = "";
       adminBody.innerHTML = `
         <div class="adm-login">
           <h3>Вход в Админ-панель</h3>
-          <p>Введите пароль администратора для добавления, удаления и редактирования проектов и текста на сайте.</p>
+          <p>Введите пароль администратора. Все изменения автоматически сохраняются в общую базу Supabase для всех посетителей.</p>
           <form id="admin-login-form" style="display:flex; flex-direction:column; gap:10px;">
             <input type="password" id="admin-pass-input" class="f-input" placeholder="Пароль..." autocomplete="off" />
-            <button type="submit" class="btn btn-primary">Войти</button>
+            <button type="submit" class="btn btn-primary" id="admin-login-submit">Войти</button>
             <div class="f-err" id="admin-login-error"></div>
           </form>
         </div>
@@ -475,14 +701,22 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       const passInput = document.getElementById("admin-pass-input");
       setTimeout(() => passInput && passInput.focus(), 40);
 
-      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+      document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const expected = String(state.settings.adminPassword || "808");
-        if (passInput.value.trim() === expected) {
+        const btn = document.getElementById("admin-login-submit");
+        const val = passInput.value.trim();
+        btn.disabled = true;
+        btn.textContent = "Проверка...";
+
+        const ok = await verifyPasswordWithDb(val);
+        if (ok) {
           isAdminUnlocked = true;
-          sessionStorage.setItem("karacikov_admin_v8", "1");
+          savedSessionCode = val;
+          sessionStorage.setItem(ADMIN_SESSION_KEY, val);
           renderAdminPanel();
         } else {
+          btn.disabled = false;
+          btn.textContent = "Войти";
           document.getElementById("admin-login-error").textContent = "Неверный пароль";
           passInput.value = "";
           passInput.focus();
@@ -492,13 +726,15 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
     }
 
     adminHeaderActions.innerHTML = `
+      ${renderDbPillHtml()}
       <button class="btn btn-glass btn-sm" id="admin-logout-btn">Выйти</button>
     `;
     document.getElementById("admin-logout-btn").addEventListener("click", () => {
       isAdminUnlocked = false;
+      savedSessionCode = "";
       editingProjectId = null;
       editingCatId = null;
-      sessionStorage.removeItem("karacikov_admin_v8");
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
       renderAdminPanel();
     });
 
@@ -607,7 +843,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
                 </div>
               </div>
               <div style="display:flex; gap:10px; margin-top:4px;">
-                <button type="submit" class="btn btn-primary btn-sm">Сохранить проект</button>
+                <button type="submit" class="btn btn-primary btn-sm">Сохранить и опубликовать в БД</button>
                 <button type="button" class="btn btn-glass btn-sm" id="admin-cancel-project">Отмена</button>
               </div>
             </form>
@@ -781,7 +1017,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
             </div>
           </div>
           <div style="margin-top:4px;">
-            <button type="submit" class="btn btn-primary btn-sm">Сохранить профиль</button>
+            <button type="submit" class="btn btn-primary btn-sm">Сохранить профиль в БД</button>
           </div>
         </form>
       `;
@@ -806,24 +1042,42 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
             </div>
           </div>
           <div style="margin-top:4px;">
-            <button type="submit" class="btn btn-primary btn-sm">Применить настройки</button>
+            <button type="submit" class="btn btn-primary btn-sm">Применить и сохранить в БД</button>
           </div>
         </form>
       `;
-    } else if (adminTab === "export") {
-      const codeStr = generateProjectsJsContent();
+    } else if (adminTab === "database") {
+      const cfg = getSbConfig();
+      const updatedStr = dbState.updatedAt
+        ? new Date(dbState.updatedAt).toLocaleString("ru-RU")
+        : "ещё не синхронизировано";
+
       tabHtml = `
         <div class="adm-box">
-          <strong>Сохранение изменений для GitHub Pages</strong>
-          <p style="font-size:13px; color:var(--text-secondary);">
-            Все правки сразу работают у вас в браузере. Чтобы обновить сайт для всех посетителей на GitHub, скачайте обновлённый файл <strong>projects.js</strong> и замените им старый файл в репозитории.
+          <strong>Синхронизация с базой данных Supabase</strong>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.5;">
+            База данных <code>${escapeHtml(cfg.url)}</code> подключена. Любые изменения в Админ-панели автоматически записываются в таблицу <code>${escapeHtml(cfg.table)}</code>, поэтому все посетители сайта видят одинаковую актуальную информацию.
           </p>
-          <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <button class="btn btn-primary btn-sm" id="admin-download-js">Скачать projects.js</button>
-            <button class="btn btn-glass btn-sm" id="admin-copy-js">Скопировать код</button>
-            <button class="btn btn-danger btn-sm" id="admin-reset-data">Сбросить к исходным</button>
+          <div style="font-size:12.5px; color:var(--text-secondary);">
+            Статус: <strong>${escapeHtml(dbState.message)}</strong> • Последнее обновление: <strong>${escapeHtml(updatedStr)}</strong>
           </div>
-          <textarea class="f-textarea adm-code" readonly id="admin-export-code">${escapeHtml(codeStr)}</textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-primary btn-sm" id="admin-force-push">Загрузить текущее портфолио в БД</button>
+            <button class="btn btn-glass btn-sm" id="admin-force-pull">Обновить из БД</button>
+            <button class="btn btn-glass btn-sm" id="admin-download-js">Скачать резервный projects.js</button>
+            <button class="btn btn-danger btn-sm" id="admin-reset-data">Сбросить кэш браузера</button>
+          </div>
+        </div>
+
+        <div class="adm-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <strong>SQL-скрипт для первичной настройки таблицы в Supabase</strong>
+            <button class="btn btn-glass btn-sm" id="admin-copy-sql">Скопировать SQL</button>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">
+            Если вы ещё не создавали таблицу <code>portfolio_config</code> в проекте Supabase, откройте <strong>SQL Editor</strong> в панели Supabase, вставьте этот код и нажмите <strong>Run</strong>.
+          </p>
+          <textarea class="f-textarea adm-code" readonly id="admin-sql-code">${escapeHtml(SETUP_SQL_TEXT)}</textarea>
         </div>
       `;
     }
@@ -835,7 +1089,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
           <button class="adm-tab ${adminTab === "categories" ? "active" : ""}" data-admin-tab="categories">Категории (${state.categories.length})</button>
           <button class="adm-tab ${adminTab === "profile" ? "active" : ""}" data-admin-tab="profile">Профиль и тексты</button>
           <button class="adm-tab ${adminTab === "system" ? "active" : ""}" data-admin-tab="system">Настройки</button>
-          <button class="adm-tab ${adminTab === "export" ? "active" : ""}" data-admin-tab="export">Сохранить для GitHub</button>
+          <button class="adm-tab ${adminTab === "database" ? "active" : ""}" data-admin-tab="database">База данных</button>
         </div>
         <span class="adm-msg" id="admin-toast">${escapeHtml(adminToastText)}</span>
       </div>
@@ -885,7 +1139,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
 
     const projForm = document.getElementById("admin-project-form");
     if (projForm) {
-      projForm.addEventListener("submit", (e) => {
+      projForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(projForm);
         const featuresList = String(fd.get("features") || "").split("\n").map(s => s.trim()).filter(Boolean);
@@ -917,8 +1171,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         }
 
         editingProjectId = null;
-        savePortfolioData();
-        showAdminToast("Проект сохранён ✓");
+        await savePortfolioData("Проект сохранён в БД ✓");
       });
     }
 
@@ -930,50 +1183,46 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
     });
 
     adminBody.querySelectorAll("[data-dup-proj]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const orig = state.projects.find(p => p.id === btn.dataset.dupProj);
         if (!orig) return;
         const copy = clone(orig);
         copy.id = "proj-" + Date.now();
         copy.title = orig.title + " (копия)";
         state.projects.unshift(copy);
-        savePortfolioData();
-        showAdminToast("Создана копия ✓");
+        await savePortfolioData("Копия сохранена в БД ✓");
       });
     });
 
     adminBody.querySelectorAll("[data-del-proj]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const id = btn.dataset.delProj;
         const proj = state.projects.find(p => p.id === id);
         if (!proj) return;
         if (confirm(`Удалить проект «${proj.title}»?`)) {
           state.projects = state.projects.filter(p => p.id !== id);
           if (editingProjectId === id) editingProjectId = null;
-          savePortfolioData();
-          showAdminToast("Проект удалён");
+          await savePortfolioData("Проект удалён из БД");
         }
       });
     });
 
     adminBody.querySelectorAll("[data-move-up]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const idx = Number(btn.dataset.moveUp);
         if (idx > 0) {
           [state.projects[idx - 1], state.projects[idx]] = [state.projects[idx], state.projects[idx - 1]];
-          savePortfolioData();
-          renderAdminPanel();
+          await savePortfolioData("Порядок обновлён ✓");
         }
       });
     });
 
     adminBody.querySelectorAll("[data-move-down]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const idx = Number(btn.dataset.moveDown);
         if (idx < state.projects.length - 1) {
           [state.projects[idx], state.projects[idx + 1]] = [state.projects[idx + 1], state.projects[idx]];
-          savePortfolioData();
-          renderAdminPanel();
+          await savePortfolioData("Порядок обновлён ✓");
         }
       });
     });
@@ -996,7 +1245,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
 
     const catForm = document.getElementById("admin-cat-form");
     if (catForm) {
-      catForm.addEventListener("submit", (e) => {
+      catForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(catForm);
         const catData = {
@@ -1014,8 +1263,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         }
 
         editingCatId = null;
-        savePortfolioData();
-        showAdminToast("Категория сохранена ✓");
+        await savePortfolioData("Категория сохранена в БД ✓");
       });
     }
 
@@ -1027,7 +1275,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
     });
 
     adminBody.querySelectorAll("[data-del-cat]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         if (state.categories.length <= 1) {
           alert("Нельзя удалить последнюю категорию.");
           return;
@@ -1038,15 +1286,14 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         if (confirm(`Удалить категорию «${cat.sidebarName}»?`)) {
           state.categories = state.categories.filter(c => c.id !== id);
           if (currentCategory === id) currentCategory = "all";
-          savePortfolioData();
-          showAdminToast("Категория удалена");
+          await savePortfolioData("Категория удалена из БД");
         }
       });
     });
 
     const profileForm = document.getElementById("admin-profile-form");
     if (profileForm) {
-      profileForm.addEventListener("submit", (e) => {
+      profileForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(profileForm);
         state.profile = {
@@ -1066,24 +1313,46 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
           aboutParagraphs: String(fd.get("aboutParagraphs") || "").split("\n").map(s => s.trim()).filter(Boolean),
           skills: String(fd.get("skills") || "").split("\n").map(s => s.trim()).filter(Boolean)
         };
-        savePortfolioData();
-        showAdminToast("Профиль обновлён ✓");
+        await savePortfolioData("Профиль сохранён в БД ✓");
       });
     }
 
     const sysForm = document.getElementById("admin-system-form");
     if (sysForm) {
-      sysForm.addEventListener("submit", (e) => {
+      sysForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(sysForm);
+        const newPass = String(fd.get("adminPassword") || "808").trim() || "808";
         state.settings = {
           defaultTheme: fd.get("defaultTheme") === "light" ? "light" : "dark",
-          adminPassword: String(fd.get("adminPassword") || "808").trim() || "808",
+          adminPassword: newPass,
           footerNote: String(fd.get("footerNote") || "").trim()
         };
         setTheme(state.settings.defaultTheme);
-        savePortfolioData();
-        showAdminToast("Настройки сохранены ✓");
+        const ok = await pushToSupabase(savedSessionCode);
+        if (ok) {
+          savedSessionCode = newPass;
+          sessionStorage.setItem(ADMIN_SESSION_KEY, newPass);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          showAdminToast("Настройки сохранены в БД ✓");
+        }
+      });
+    }
+
+    const forcePushBtn = document.getElementById("admin-force-push");
+    if (forcePushBtn) {
+      forcePushBtn.addEventListener("click", async () => {
+        const ok = await pushToSupabase();
+        if (ok) showAdminToast("Все данные загружены в Supabase ✓");
+      });
+    }
+
+    const forcePullBtn = document.getElementById("admin-force-pull");
+    if (forcePullBtn) {
+      forcePullBtn.addEventListener("click", async () => {
+        const ok = await fetchFromSupabase(false);
+        if (ok) showAdminToast("Данные получены из Supabase ✓");
       });
     }
 
@@ -1097,26 +1366,26 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         a.download = "projects.js";
         a.click();
         URL.revokeObjectURL(url);
-        showAdminToast("Файл projects.js скачан ✓");
+        showAdminToast("Резервный projects.js скачан ✓");
       });
     }
 
-    const copyBtn = document.getElementById("admin-copy-js");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", async () => {
-        const ok = await copyText(generateProjectsJsContent());
-        if (ok) showAdminToast("Код скопирован в буфер обмена ✓");
+    const copySqlBtn = document.getElementById("admin-copy-sql");
+    if (copySqlBtn) {
+      copySqlBtn.addEventListener("click", async () => {
+        const ok = await copyText(SETUP_SQL_TEXT);
+        if (ok) showAdminToast("SQL-скрипт скопирован ✓");
       });
     }
 
     const resetBtn = document.getElementById("admin-reset-data");
     if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        if (confirm("Сбросить локальные изменения и вернуть данные из файла projects.js?")) {
+      resetBtn.addEventListener("click", async () => {
+        if (confirm("Очистить локальный кэш и загрузить актуальную версию из базы данных?")) {
           localStorage.removeItem(STORAGE_KEY);
-          state = loadPortfolioData();
+          state = mergeWithDefaults(null);
           renderAll();
-          showAdminToast("Сброшено к исходным данным");
+          await fetchFromSupabase(false);
         }
       });
     }
@@ -1128,5 +1397,14 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
     renderProjectsGrid();
   }
 
+  // Первичный рендер + загрузка актуальных данных из Supabase
   renderAll();
+  fetchFromSupabase(true);
+
+  // Автообновление при возвращении на вкладку
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      fetchFromSupabase(true);
+    }
+  });
 });
