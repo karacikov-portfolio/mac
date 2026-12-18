@@ -67,6 +67,27 @@ const DEFAULT_PROFILE = {
 
 const DEFAULT_PROJECTS = [
   {
+    id: "zapisnaya-kniga",
+    type: "site",
+    featured: true,
+    title: "Записная книжка",
+    subtitle: "Web Notebook",
+    status: "Веб-приложение",
+    previewImage: "images/proj-notebook.png",
+    shortDesc: "Удобная онлайн записная книжка для заметок, списков дел и важных записей с быстрым доступом с телефона и ПК.",
+    fullDesc: "Веб-приложение записной книжки для создания, редактирования и структурирования личных заметок, списков задач и важной информации прямо в браузере.",
+    features: [
+      "Быстрое создание, редактирование и сохранение заметок",
+      "Удобная структура для списков дел и важных записей",
+      "Адаптивный интерфейс для смартфона и компьютера"
+    ],
+    tags: ["HTML", "CSS", "JavaScript", "Web App", "GitHub Pages"],
+    primaryBtnText: "Открыть книжку ↗",
+    liveUrl: "https://zapisnaya-kniga.github.io/karacikov/",
+    secondaryBtnText: "GitHub ↗",
+    repoUrl: "https://github.com/timabelorusskih533-stack"
+  },
+  {
     id: "uni-schedule",
     type: "site",
     featured: true,

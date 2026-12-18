@@ -3,7 +3,7 @@
 // =========================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  const STORAGE_KEY = "karacikov_portfolio_cache_v9";
+  const STORAGE_KEY = "karacikov_portfolio_cache_v12";
   const ADMIN_SESSION_KEY = "karacikov_admin_code_v9";
 
   const SETUP_SQL_TEXT = `-- Выполните этот скрипт один раз в Supabase SQL Editor:
@@ -50,6 +50,7 @@ grant execute on function public.verify_portfolio_admin(text) to anon, authentic
 grant execute on function public.save_portfolio_config(text, jsonb) to anon, authenticated;`;
 
   const COVER_PRESETS = [
+    { label: "Записная книжка (Бирюзовый/Индиго)", value: "images/proj-notebook.png" },
     { label: "Расписание вуза (Синий)", value: "images/proj-schedule.png" },
     { label: "Инфо-доска команды (Индиго)", value: "images/proj-team.png" },
     { label: "Веб-мессенджер (Голубой)", value: "images/proj-messenger.png" },
@@ -67,13 +68,40 @@ grant execute on function public.save_portfolio_config(text, jsonb) to anon, aut
   }
 
   function mergeWithDefaults(raw) {
+    const settings = Object.assign(
+      { dismissedDefaultIds: [] },
+      clone(DEFAULT_SETTINGS),
+      (raw && raw.settings) || {}
+    );
+    if (!Array.isArray(settings.dismissedDefaultIds)) {
+      settings.dismissedDefaultIds = [];
+    }
+
+    let projects = Array.isArray(raw && raw.projects)
+      ? clone(raw.projects)
+      : clone(DEFAULT_PROJECTS);
+
+    // Автоматически подмешиваем новые проекты из projects.js, если их ещё нет в БД и админ их не удалял
+    if (Array.isArray(raw && raw.projects)) {
+      const dismissed = new Set(settings.dismissedDefaultIds);
+      const existingIds = new Set(projects.map(p => p.id));
+      const existingUrls = new Set(projects.map(p => String(p.liveUrl || "").trim().replace(/\/+$/, "")));
+      const newFromFile = DEFAULT_PROJECTS.filter(dp => {
+        const cleanUrl = String(dp.liveUrl || "").trim().replace(/\/+$/, "");
+        return !dismissed.has(dp.id) && !existingIds.has(dp.id) && (!cleanUrl || !existingUrls.has(cleanUrl));
+      });
+      if (newFromFile.length > 0) {
+        projects = [...clone(newFromFile), ...projects];
+      }
+    }
+
     return {
-      settings: Object.assign(clone(DEFAULT_SETTINGS), (raw && raw.settings) || {}),
+      settings,
       categories: Array.isArray(raw && raw.categories) && raw.categories.length
         ? raw.categories
         : clone(DEFAULT_CATEGORIES),
       profile: Object.assign(clone(DEFAULT_PROFILE), (raw && raw.profile) || {}),
-      projects: Array.isArray(raw && raw.projects) ? raw.projects : clone(DEFAULT_PROJECTS)
+      projects
     };
   }
 
@@ -1063,6 +1091,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
             <button class="btn btn-primary btn-sm" id="admin-force-push">Загрузить текущее портфолио в БД</button>
+            <button class="btn btn-glass btn-sm" id="admin-merge-defaults">Подтянуть новые из projects.js</button>
             <button class="btn btn-glass btn-sm" id="admin-force-pull">Обновить из БД</button>
             <button class="btn btn-glass btn-sm" id="admin-download-js">Скачать резервный projects.js</button>
             <button class="btn btn-danger btn-sm" id="admin-reset-data">Сбросить кэш браузера</button>
@@ -1201,6 +1230,12 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         if (!proj) return;
         if (confirm(`Удалить проект «${proj.title}»?`)) {
           state.projects = state.projects.filter(p => p.id !== id);
+          if (!Array.isArray(state.settings.dismissedDefaultIds)) {
+            state.settings.dismissedDefaultIds = [];
+          }
+          if (!state.settings.dismissedDefaultIds.includes(id)) {
+            state.settings.dismissedDefaultIds.push(id);
+          }
           if (editingProjectId === id) editingProjectId = null;
           await savePortfolioData("Проект удалён из БД");
         }
@@ -1324,6 +1359,7 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
         const fd = new FormData(sysForm);
         const newPass = String(fd.get("adminPassword") || "808").trim() || "808";
         state.settings = {
+          ...state.settings,
           defaultTheme: fd.get("defaultTheme") === "light" ? "light" : "dark",
           adminPassword: newPass,
           footerNote: String(fd.get("footerNote") || "").trim()
@@ -1345,6 +1381,24 @@ const DEFAULT_PROJECTS = ${JSON.stringify(state.projects, null, 2)};
       forcePushBtn.addEventListener("click", async () => {
         const ok = await pushToSupabase();
         if (ok) showAdminToast("Все данные загружены в Supabase ✓");
+      });
+    }
+
+
+    const mergeDefaultsBtn = document.getElementById("admin-merge-defaults");
+    if (mergeDefaultsBtn) {
+      mergeDefaultsBtn.addEventListener("click", async () => {
+        const existingIds = new Set(state.projects.map(p => p.id));
+        const existingUrls = new Set(state.projects.map(p => String(p.liveUrl || "").trim()));
+        const toAdd = DEFAULT_PROJECTS.filter(
+          dp => !existingIds.has(dp.id) && !existingUrls.has(String(dp.liveUrl || "").trim())
+        );
+        if (toAdd.length === 0) {
+          showAdminToast("Все проекты из projects.js уже есть в базе ✓");
+          return;
+        }
+        state.projects = [...clone(toAdd), ...state.projects];
+        await savePortfolioData(`Добавлено новых проектов: ${toAdd.length} ✓`);
       });
     }
 
